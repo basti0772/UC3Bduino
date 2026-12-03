@@ -104,6 +104,8 @@ try {
 
     $template = Join-Path $repoRoot 'arduino/hardware/uc3bduino/avr32'
     $shared = @(
+        @{ Source = 'scripts/preprocess-arduino.ps1'; Target = 'tools/preprocess-arduino.ps1' },
+        @{ Source = 'scripts/installation-common.ps1'; Target = 'tools/installation-common.ps1' },
         @{ Source = 'src/hal/uc3b_i2c.c'; Target = 'cores/uc3bduino/hal/uc3b_i2c.c' },
         @{ Source = 'src/hal/uc3b_i2c.h'; Target = 'cores/uc3bduino/hal/uc3b_i2c.h' },
         @{ Source = 'src/hal/uc3b_i2c_hw.h'; Target = 'cores/uc3bduino/hal/uc3b_i2c_hw.h' },
@@ -156,7 +158,7 @@ try {
     foreach ($example in Get-ChildItem -LiteralPath (Join-Path $repoRoot 'examples') -Directory) {
         if (Test-Path -LiteralPath (Join-Path $example.FullName ($example.Name + '.ino'))) {
             foreach ($file in Get-ChildItem -LiteralPath $example.FullName -File) {
-                if ($file.Extension -in @('.ino', '.md')) {
+                if ($file.Extension -in @('.ino', '.h', '.md')) {
                     $shared += @{ Source = "examples/$($example.Name)/$($file.Name)"; Target = "libraries/UC3BduinoExamples/examples/$($example.Name)/$($file.Name)" }
                 }
             }

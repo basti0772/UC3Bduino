@@ -26,6 +26,10 @@ arduino/hardware/uc3bduino/avr32/cores/uc3bduino/wiring_digital.cpp
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/wiring_time.cpp
 arduino/hardware/uc3bduino/avr32/libraries/UC3BduinoExamples/library.properties
 arduino/hardware/uc3bduino/avr32/libraries/UC3BduinoExamples/src/UC3BduinoExamples.h
+arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_ILI9341/library.properties
+arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_ILI9341/src/UC3Bduino_ILI9341.cpp
+arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_ILI9341/src/UC3Bduino_ILI9341.h
+arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_ILI9341/src/font5x7.h
 arduino/hardware/uc3bduino/avr32/platform.txt
 arduino/hardware/uc3bduino/avr32/variants/uc3b0256/pins_arduino.h
 arduino/hardware/uc3bduino/avr32/variants/uc3b0256/serial_config.h
@@ -43,6 +47,7 @@ docs/GPIO.md
 docs/HARDWARE.md
 docs/HARDWARE_ACCEPTANCE.md
 docs/HARDWARE_TEST.md
+docs/ILI9341.md
 docs/INSTALL_ARDUINO_WINDOWS.md
 docs/INSTALL_WINDOWS.md
 docs/PACKAGING.md
@@ -68,6 +73,8 @@ examples/Blink/Blink.ino
 examples/Blink/README.md
 examples/DigitalOutput/DigitalOutput.ino
 examples/GpioSmoke/GpioSmoke.ino
+examples/ILI9341Test/BoardConfig.h
+examples/ILI9341Test/ILI9341Test.ino
 examples/MicrosPulse/MicrosPulse.ino
 examples/MillisTest/MillisTest.ino
 examples/SPILoopback/README.md
@@ -106,6 +113,7 @@ scripts/install-arduino-hardware.ps1
 scripts/install.ps1
 scripts/installation-common.ps1
 scripts/package-release.ps1
+scripts/preprocess-arduino.ps1
 scripts/setup-boards-manager.ps1
 scripts/smoke-test.ps1
 scripts/test-boards-package.py
@@ -152,12 +160,14 @@ tests/analog_api_test.cpp
 tests/bootloader_test.c
 tests/check_package.py
 tests/i2c_hal_test.c
+tests/ili9341_test.cpp
 tests/run-host-tests.cmd
 tests/run-usb-host-tests.cmd
 tests/serial_print_test.cpp
 tests/serial_uart_test.c
 tests/spi_api_test.cpp
 tests/spi_hal_test.c
+tests/spi_variant_test.cpp
 tests/test_auto_upload.ps1
 tests/test_dfu_upload.ps1
 tests/test_packaging.ps1

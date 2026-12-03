@@ -1,4 +1,4 @@
-# Stage 9 — SPI master
+# SPI master and ILI9341 integration
 
 Experimental, single-bus SPI master for the AT32UC3B0256. The reference board has
 a 12 MHz crystal and revision I silicon. Internal hardware loopback passed;
@@ -34,6 +34,16 @@ void loop() {
 | MISO | 11 | PA25 | A (0) |
 | SCK | 12 | PA15 | A (0) |
 | SS | 13 | PA16 | Ordinary GPIO, controlled by sketch |
+
+The default route is `UC3BDUINO_SPI_ROUTE=0`. An explicit build setting
+`-DUC3BDUINO_SPI_ROUTE=1` chooses MOSI=PA29/C, MISO=PA28/C and SCK=PA17/C.
+Set it consistently for the entire core and variant using
+`compiler.c.extra_flags`, `compiler.cpp.extra_flags` and `compiler.S.extra_flags`
+in the development installation's platform.local.txt. The logical indices stay
+10/11/12 and software SS stays PA16. Both routes are compile-checked against
+the official device header. The PA18/PA19 alternate data route conflicts with
+OSC0 and is excluded. On route 1 check PA28/29/17 against other GPIO and UART
+wiring before use. Pin ownership remains the caller's responsibility.
 
 These are MCU pads, not connector or package pin numbers. D0, A0–A7 and
 LED_BUILTIN keep their previous indices and mappings. `SPI.begin()` configures
@@ -156,6 +166,11 @@ Other chips/clocks/revisions, UART/ADC hardware, IDE GUI and cold reconnect rema
 outside this acceptance. The earlier USB reconnect descriptor error remains open.
 
 ## References
+
+The separate [ILI9341 driver and demo](ILI9341.md) use the ordinary SPI API.
+Its 64-byte buffers deliberately exercise Arduino's in-place buffer transfers.
+The 0.9.0-rc2 preparation adds both-route variant tests and divider tests across
+8/12/16/60-MHz PBA clocks. Hardware display and external timing are NOT TESTED.
 
 - [AT32UC3B complete datasheet 32059L](https://ww1.microchip.com/downloads/en/DeviceDoc/doc32059.pdf):
   table 4-1, clock map, §§18.6–18.8 and §31.2 silicon errata. Register/pin layout is

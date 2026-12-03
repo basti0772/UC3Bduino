@@ -45,4 +45,14 @@ if errorlevel 1 exit /b 1
 cl /nologo /W4 /WX /EHsc /I src /I arduino\hardware\uc3bduino\avr32\cores\uc3bduino /I arduino\hardware\uc3bduino\avr32\variants\uc3b0256 tests\wire_api_test.cpp /Fo.scratch\host-tests\wire_api.obj /Fe.scratch\host-tests\wire_api.exe
 if errorlevel 1 exit /b 1
 .scratch\host-tests\wire_api.exe
+if errorlevel 1 exit /b 1
+for %%R in (0 1) do (
+  cl /nologo /W4 /WX /EHsc /DUC3BDUINO_SPI_ROUTE=%%R /I src /I arduino\hardware\uc3bduino\avr32\cores\uc3bduino /I arduino\hardware\uc3bduino\avr32\variants\uc3b0256 tests\spi_variant_test.cpp /Fo.scratch\host-tests\variant%%R.obj /Fe.scratch\host-tests\variant%%R.exe
+  if errorlevel 1 exit /b 1
+  .scratch\host-tests\variant%%R.exe
+  if errorlevel 1 exit /b 1
+)
+cl /nologo /W4 /WX /EHsc /I src /I arduino\hardware\uc3bduino\avr32\cores\uc3bduino /I arduino\hardware\uc3bduino\avr32\variants\uc3b0256 /I arduino\hardware\uc3bduino\avr32\libraries\UC3Bduino_ILI9341\src tests\ili9341_test.cpp /Fo.scratch\host-tests\ili9341.obj /Fe.scratch\host-tests\ili9341.exe
+if errorlevel 1 exit /b 1
+.scratch\host-tests\ili9341.exe
 exit /b %errorlevel%

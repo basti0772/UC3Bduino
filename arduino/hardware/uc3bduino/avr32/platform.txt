@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 name=UC3Bduino AVR32 (Experimental)
-version=0.9.0-rc1
+version=0.9.0-rc2
 
 # Installer writes an absolute bin path in platform.local.txt. Empty means PATH.
 compiler.path=
@@ -32,7 +32,7 @@ build.extra_flags=
 recipe.c.o.pattern="{compiler.path}{compiler.c.cmd}" {compiler.c.flags} {compiler.defines} {compiler.c.extra_flags} {build.extra_flags} {includes} -MMD -MP -c "{source_file}" -o "{object_file}"
 recipe.cpp.o.pattern="{compiler.path}{compiler.cpp.cmd}" {compiler.cpp.flags} {compiler.defines} {compiler.cpp.extra_flags} {build.extra_flags} {includes} -MMD -MP -c "{source_file}" -o "{object_file}"
 recipe.S.o.pattern="{compiler.path}{compiler.c.cmd}" {compiler.S.flags} {compiler.defines} {compiler.S.extra_flags} {build.extra_flags} {includes} -MMD -MP -c "{source_file}" -o "{object_file}"
-recipe.preproc.macros="{compiler.path}{compiler.cpp.cmd}" {compiler.cpp.flags} {compiler.defines} {compiler.cpp.extra_flags} {build.extra_flags} {includes} -E -CC -x c++ "{source_file}" -o "{preprocessed_file_path}"
+recipe.preproc.macros=powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{runtime.platform.path}/tools/preprocess-arduino.ps1" "{compiler.path}{compiler.cpp.cmd}" {compiler.cpp.flags} {compiler.defines} {compiler.cpp.extra_flags} {build.extra_flags} {includes} -E -CC -x c++ "{source_file}" -o "{preprocessed_file_path}"
 recipe.ar.pattern="{compiler.path}{compiler.ar.cmd}" rcs "{archive_file_path}" "{object_file}"
 
 # Force extraction of the shared reset object from core.a. It then references main.
