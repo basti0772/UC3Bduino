@@ -57,5 +57,6 @@ long random(long upper);
 
 #include "pins_arduino.h"
 static inline uint32_t digitalPinToBitMask(uint32_t pin) {
-    return pin < NUM_DIGITAL_PINS ? (1UL << uc3b_pin_map[pin].pin) : 0;
+    return pin < NUM_DIGITAL_PINS && uc3b_pin_map[pin].port < 2 && uc3b_pin_map[pin].pin < 32
+        ? (1UL << uc3b_pin_map[pin].pin) : 0;
 }

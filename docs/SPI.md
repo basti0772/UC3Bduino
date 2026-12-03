@@ -74,8 +74,8 @@ Supported calls:
 - UC3Bduino extensions: `lastError()`, `clearError()`, `clockHz()`, boolean status,
   and `setLoopback(bool)` outside a transaction for controller diagnostics.
 
-Use local `SPISettings` values (e.g. the temporary in the example). This core's
-existing startup rejects global C++ constructors. The `SPI` object itself is
+Local `SPISettings` values (e.g. the temporary in the example) work on all
+versions. The 0.10.0-dev TFT_eSPI branch also initializes global constructors. The `SPI` object itself is
 trivial BSS data. The implementation is integrated into the core like Serial;
 no separate library download or installer flag is required. This also avoids
 Arduino CLI's missing-header discovery incompatibility with legacy GCC 4.3.2.
