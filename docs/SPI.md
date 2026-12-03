@@ -80,12 +80,15 @@ trivial BSS data. The implementation is integrated into the core like Serial;
 no separate library download or installer flag is required. This also avoids
 Arduino CLI's missing-header discovery incompatibility with legacy GCC 4.3.2.
 
-Slave mode, DMA, asynchronous transfers, hardware-controlled CS, alternate pin
+The 0.10.0-dev branch adds optional asynchronous TX PDCA; see [SPI DMA](SPI_DMA.md)
+for the byte-oriented API, ownership and completion contract. Ordinary polling
+SPI remains available. Slave mode, hardware-controlled CS, arbitrary pin
 routes, legacy `setClockDivider/setDataMode/setBitOrder`, interrupt registration
 and SPI access from ISRs are not supported. `SPI_HAS_TRANSACTION` is not defined:
 Arduino uses it to promise `usingInterrupt()` as well as the transaction calls.
 Libraries depending on these additional facilities need adaptation. No claim of
-SD-card, display or sensor-library compatibility is made.
+SD-card or sensor-library compatibility is made. The reference TFT_eSPI ILI9341
+port and its tests are documented separately.
 
 ## Controller, timing and error policy
 
@@ -113,7 +116,7 @@ The UC3B phase bit is **NCPHA**, the inverse of ordinary CPHA:
 
 The controller shifts MSB first; LSBFIRST reverses each outgoing and incoming
 byte in software. Mode-fault detection is disabled (`MODFDIS=1`) because this is
-a single-master bus with software CS. CSAAT and DMA are unused. The driver
+a single-master bus with software CS. CSAAT is unused; polling does not use DMA. The driver
 checks SPIENS as well as TDRE because disabled SPI can still report TDRE on
 affected silicon. Each byte waits for receive completion and TXEMPTY before
 returning, so the sketch can safely deassert CS afterwards.
@@ -126,8 +129,8 @@ controller, release its bus pads and require `SPI.begin()` to recover. No failed
 HAL transfer modifies the receive output. The Arduino byte/word APIs return zero
 on failure: check `lastError()` to distinguish it from valid received zero.
 
-Errors are `UC3B_SPI_OK`, `NOT_STARTED`, `ARGUMENT`, `CONTEXT`, `TIMEOUT`, or
-`HARDWARE` (all prefixed `UC3B_SPI_`). `clearError()` only clears the diagnostic;
+Errors are `UC3B_SPI_OK`, `NOT_STARTED`, `ARGUMENT`, `CONTEXT`, `TIMEOUT`,
+`HARDWARE`, or `BUSY` (all prefixed `UC3B_SPI_`). `clearError()` only clears the diagnostic;
 it does not apply rejected settings or restart a stopped controller. End the
 transaction and begin/configure again after fixing the cause. On buffer failure,
 only the successfully received prefix is replaced; the remaining suffix is

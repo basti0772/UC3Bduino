@@ -1,17 +1,20 @@
 # UC3Bduino
 
-**UC3Bduino 0.9.0-rc1 for Arduino IDE 2.x on Windows x64.** Arduino-compatible core for
+**UC3Bduino 0.10.0-dev for Arduino IDE 2.x on Windows x64.** Arduino-compatible core for
 **AT32UC3B0256**. Stable FQBN: **`uc3bduino:avr32:uc3b0256`**.
 Physical DFU upload, red LED blinking, USB CDC enumeration and CDC transmission
 have passed on the AT32UC3B0256 / 12 MHz reference board. Repeated automatic
 upload cycles passed on revision I; Arduino IDE GUI acceptance remains pending.
-SPI internal loopback passed; external SPI devices remain untested.
+SPI internal loopback and the reference ILI9341 display passed. The optional
+TFT_eSPI/PDCA port and its measured results are in [SPI DMA](docs/SPI_DMA.md).
 Wire provides a GPIO software master; external I²C communication is untested.
 Preserve the factory DFU bootloader.
 
 ## Install the release candidate
 
 Follow the [Windows Boards Manager guide](docs/INSTALL_ARDUINO_WINDOWS.md).
+The published candidate remains 0.9.0-rc1; this development branch is installed
+from source and does not replace existing release assets.
 The Windows setup helper installs dfu-programmer 1.1.0. AVR32 GCC is a separate prerequisite.
 
 ## Install from a development checkout
@@ -52,7 +55,7 @@ See [packaging/version policy](docs/PACKAGING.md), [changelog](CHANGELOG.md),
 | Automatic USB upload | Opt-in 1200-baud touch / watchdog / legacy GP31; repeated reference-board cycles passed |
 | analogRead(A0..A7) | Implemented; native 10 bits, build/host checks; hardware pending |
 | analogReference / analogReadResolution | Not supported; external ADVREF, fixed 10-bit API |
-| SPI master | Modes 0–3, transactions, byte/word/buffer transfers; internal HW loopback passed, external bus untested |
+| SPI master | Modes 0–3, transactions, byte/word/buffer transfers; internal loopback and reference ILI9341 passed; optional TX PDCA |
 | Wire / I²C | Software GPIO master, 32-byte buffers, repeated START, bounded waits; external bus untested |
 | PWM | Not implemented |
 
@@ -71,7 +74,8 @@ See [setup, scripts, Arduino integration and recovery](docs/AUTO_UPLOAD.md).
 SCK=PA15; chip select is sketch-controlled GPIO (SS=PA16). The default 12 MHz
 profile supports calculated SPI clocks up to 6 MHz. Use the SPILoopback or
 SPIMaster examples and read [SPI setup, limits and tests](docs/SPI.md) first.
-Foreground only; external wiring and slave devices are not hardware-validated.
+Foreground only. Reference ILI9341/TFT_eSPI wiring, normal-SPI and optional
+TX-DMA APIs, benchmarks and development installation are in [SPI DMA](docs/SPI_DMA.md).
 
 ## Wire / software I²C
 
@@ -286,7 +290,7 @@ See [versions, hashes and retained notices](docs/THIRD_PARTY.md).
   remains unresolved. USB VID/PID must be configured by the developer.
 - ADC uses external ADVREF, sequential blocking conversions and foreground ownership.
   Physical accuracy and channel settling remain untested; failures return -1.
-- SPI is a polling master with software chip select; no slave/DMA/ISR API.
+- SPI is a master with software chip select and optional TX PDCA; no slave/ISR API.
   Wire is a foreground software master with no external bus hardware validation.
   PWM and an external-interrupt API are future stages.
   Stage 7 supplies the local installer and development source archive.

@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 #define UC3B_SPI_HW_H
+#define UC3B_SPI_DMA_HW_H
+#define SPI_HW_OVERRUN 8UL
 #define SPI_HW_TDRE 2UL
 #define SPI_HW_RDRF 1UL
 #define SPI_HW_EMPTY 0x200UL
@@ -14,6 +16,28 @@ static unsigned int resets, writes, clock_calls, pins_on, pins_off, configuratio
 static bool foreground = true, clock_ready = true, frozen_count, no_receive, no_empty, fault;
 static bool loopback;
 static uint8_t raw_tx, raw_rx;
+static bool dma_available = true, dma_enabled, dma_fault, dma_stuck;
+static bool dma_finishes_on_counter_read;
+static uint32_t dma_count;
+static unsigned int dma_pid;
+static const void *dma_source;
+static void spi_dma_hw_clock_enable(void) { }
+static bool spi_dma_hw_clock_ready(void) { return clock_ready; }
+static bool spi_dma_hw_available(void) { return dma_available; }
+static void spi_dma_hw_prepare(void) { dma_count=0; dma_fault=false; dma_pid=12; }
+static void spi_dma_hw_start(const void *p, uint16_t n) { assert(dma_pid==12); dma_source=p; dma_count=n; dma_enabled=true; }
+static uint32_t spi_dma_hw_remaining(void) {
+    if (dma_finishes_on_counter_read) {
+        dma_count=0; mock_status &= ~SPI_HW_EMPTY; dma_finishes_on_counter_read=false;
+    }
+    return dma_count;
+}
+static bool spi_dma_hw_error(void) { return dma_fault; }
+static void spi_dma_hw_disable(void) { if (!dma_stuck) { dma_enabled=false; } }
+static bool spi_dma_hw_enabled(void) { return dma_enabled; }
+static uint32_t spi_dma_hw_diagnostic(void) { return dma_enabled?1UL:0; }
+static void spi_dma_hw_release(void) { dma_count=0; dma_fault=false; }
+static void spi_dma_hw_unreserve(void) { dma_pid=0; }
 uint32_t uc3b_clock_get_cpu_hz(void) { return mock_cpu; }
 uint32_t uc3b_clock_get_pba_hz(void) { return mock_pba; }
 static bool spi_hw_foreground(void) { return foreground; }
@@ -135,6 +159,67 @@ int main(void)
     }
     uc3b_spi_end(); before = resets; uc3b_spi_end();
     assert(!uc3b_spi_active() && resets == before);
+    mock_cpu=mock_pba=12000000;
+    assert(uc3b_spi_begin());
+    dma_available=false;
+    assert(!uc3b_spi_dma_begin() && uc3b_spi_error()==UC3B_SPI_BUSY);
+    dma_available=true; uc3b_spi_clear_error();
+    assert(uc3b_spi_dma_begin() && uc3b_spi_dma_begin());
+    foreground=false;
+    assert(!uc3b_spi_dma_transfer((void*)4,1) && !dma_running);
+    assert(!uc3b_spi_dma_wait(10));
+    uc3b_spi_dma_end(); assert(dma_owned);
+    foreground=true;uc3b_spi_clear_error();
+    assert(uc3b_spi_dma_transfer(0,0) && !uc3b_spi_dma_busy());
+    assert(uc3b_spi_dma_transfer((void*)4,1)); dma_finishes_on_counter_read=true;
+    assert(uc3b_spi_dma_busy()); /* Reject stale TXEMPTY from before final TDR write. */
+    mock_status |= SPI_HW_EMPTY; assert(!uc3b_spi_dma_busy());
+    assert(!uc3b_spi_dma_transfer(0,1)); uc3b_spi_clear_error();
+    assert(!uc3b_spi_dma_transfer((void*)(uintptr_t)0x80002000UL,65536)); uc3b_spi_clear_error();
+    assert(!uc3b_spi_dma_transfer((void*)(uintptr_t)0x7fffUL,2)); uc3b_spi_clear_error();
+    assert(!uc3b_spi_dma_transfer((void*)(uintptr_t)0x8003ffffUL,2)); uc3b_spi_clear_error();
+    assert(!uc3b_spi_dma_transfer((void*)(uintptr_t)0xffff0000UL,1)); uc3b_spi_clear_error();
+    assert(uc3b_spi_dma_buffer_valid((void*)4,0x7ffc));
+    assert(!uc3b_spi_dma_buffer_valid((void*)4,0x7ffd));
+    assert(uc3b_spi_dma_buffer_valid((void*)(uintptr_t)0x80002000UL,0x3e000));
+    assert(!uc3b_spi_dma_buffer_valid((void*)(uintptr_t)0x80002000UL,0x3e001));
+    assert(uc3b_spi_configure(1000000,true,0));
+    assert(!uc3b_spi_dma_transfer((void*)4,1)); uc3b_spi_clear_error();
+    for (m=0;m<4;++m) {
+        assert(uc3b_spi_configure(1000000,false,(uint8_t)m));
+        assert(uc3b_spi_dma_transfer((void*)5,1024) && dma_source==(void*)5);
+        assert(uc3b_spi_dma_busy()); /* TXEMPTY alone is insufficient. */
+        assert(!uc3b_spi_dma_wait(0) && dma_running);
+        assert(!uc3b_spi_transfer(0,&rx));
+        assert(!uc3b_spi_configure(4000000,false,0));
+        assert(!uc3b_spi_loopback(true)); uc3b_spi_clear_error();
+        dma_count=0; mock_status &= ~SPI_HW_EMPTY;
+        assert(uc3b_spi_dma_busy()); /* Counter zero alone is insufficient. */
+        mock_status |= SPI_HW_EMPTY | SPI_HW_OVERRUN;
+        assert(!uc3b_spi_dma_busy()); mock_status &= ~SPI_HW_OVERRUN;
+        assert(!dma_enabled && uc3b_spi_dma_wait(100));
+        assert(uc3b_spi_transfer(0x55,&rx));
+    }
+    assert(uc3b_spi_dma_transfer((void*)(uintptr_t)0x80002001UL,65535));
+    tick=UINT32_MAX-100; dma_started=tick;
+    assert(!uc3b_spi_dma_wait(1) && !dma_running && !uc3b_spi_active());
+    assert(uc3b_spi_begin() && uc3b_spi_dma_begin());
+    assert(uc3b_spi_dma_transfer((void*)4,16)); dma_fault=true;
+    before=resets;
+    assert(!uc3b_spi_dma_busy() && uc3b_spi_error()==UC3B_SPI_HARDWARE && resets>before);
+    assert(uc3b_spi_begin() && uc3b_spi_dma_begin());
+    assert(uc3b_spi_dma_transfer((void*)4,16)); frozen_count=true;
+    assert(!uc3b_spi_dma_wait(1000) && !dma_running); frozen_count=false;
+    assert(uc3b_spi_begin() && uc3b_spi_dma_begin());
+    assert(uc3b_spi_dma_transfer((void*)4,16)); dma_stuck=true; dma_fault=true;
+    assert(uc3b_spi_dma_busy() && dma_running && dma_owned && !uc3b_spi_active());
+    assert(!uc3b_spi_begin()); dma_stuck=false;
+    assert(!uc3b_spi_dma_busy() && !dma_owned);
+    assert(uc3b_spi_begin() && uc3b_spi_dma_begin());
+    uc3b_spi_dma_end(); assert(!dma_owned && !dma_pid && uc3b_spi_transfer(0,&rx));
+    assert(uc3b_spi_dma_begin() && uc3b_spi_dma_transfer((void*)4,16));
+    uc3b_spi_end(); assert(!dma_running && !dma_owned && !uc3b_spi_active());
+    puts("PASS: PDCA byte lengths, memory bounds, ownership, modes, shifter completion, abort and frozen/wrapped deadlines");
     puts("PASS: SPI modes/dividers, all-byte bit reversal, timeout/wrap/frozen counter, errors, context and recovery (mock MMIO)");
     return 0;
 }

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.10.0-dev — TFT_eSPI and optional SPI TX PDCA
+
+- Add global constructor startup, bounded 4-KiB libc heap, virtual Print byte
+  dispatch, owning String subset and flash helpers for AVR32-GCC 4.3.2/C++98.
+- Integrate the matching basti0772/TFT_eSPI development fork with a confirmed
+  ILI9341 setup and ordinary graphics/benchmark example. Owner visual acceptance
+  passed for the normal hardware-SPI demo.
+- Add optional foreground SPI TX PDCA, source bounds/ownership, complete-shifter
+  checks, deadlines, cancellation and errata recovery. TFT_eSPI uses a static
+  1-KiB staging buffer and supplies a polling/DMA comparison benchmark.
+- Record per-checkpoint builds, software regressions and real-board timing in
+  docs/SPI_DMA.md. Published 0.9.0-rc1 assets/index remain unchanged.
+
 ## 0.9.0-rc2 preparation
 
 - Add the separate UC3Bduino_ILI9341 library, original bitmap font, clipped RGB565

@@ -13,7 +13,7 @@
 #define SPI_MODE2 0x08
 #define SPI_MODE3 0x0c
 
-/* Use local settings objects: this core does not run global constructors. */
+/* Settings are usable as local or global objects. */
 class SPISettings {
 public:
     SPISettings(uint32_t clock = 4000000UL, uint8_t bitOrder = MSBFIRST,
@@ -38,6 +38,15 @@ public:
     uint8_t transfer(uint8_t data);
     uint16_t transfer16(uint16_t data);
     void transfer(void *buffer, size_t count);
+    /* TX-only byte stream, 0..65535 bytes, MSBFIRST, foreground only.
+     * Keep source valid and unchanged until isDMABusy() is false.
+     * Caller owns CS; waitDMA() includes the SPI shift register. */
+    bool beginDMA();
+    bool transferDMA(const void *buffer, size_t length);
+    bool isDMABusy();
+    bool waitDMA(uint32_t timeoutMs);
+    void endDMA();
+    static bool dmaBufferValid(const void *buffer, size_t length);
     /* UC3Bduino extensions: status, actual clock, and internal diagnostic loopback. */
     uint8_t lastError() const;
     void clearError();

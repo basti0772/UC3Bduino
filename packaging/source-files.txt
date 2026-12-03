@@ -15,6 +15,7 @@ arduino/hardware/uc3bduino/avr32/cores/uc3bduino/Print.cpp
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/Print.h
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/SPI.cpp
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/SPI.h
+arduino/hardware/uc3bduino/avr32/cores/uc3bduino/SPI_DMA.cpp
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/UC3BduinoVersion.h
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/USBSerial.cpp
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/USBSerial.h
@@ -140,6 +141,7 @@ src/hal/uc3b_i2c_hw.h
 src/hal/uc3b_irq.h
 src/hal/uc3b_spi.c
 src/hal/uc3b_spi.h
+src/hal/uc3b_spi_dma_hw.h
 src/hal/uc3b_spi_hw.h
 src/hal/uc3b_system_timer.c
 src/hal/uc3b_system_timer.h

@@ -23,7 +23,7 @@ of C++11 member initializers and constexpr constants for this compiler.
 The linker reserves a 4096-byte heap separately from the fixed 1024-byte stack.
 Newlib allocation cannot extend beyond this reservation. String allocation
 failure produces an empty string. String, malloc and libc calls are foreground
-APIs. DMA will use static buffers and will not allocate from this heap.
+APIs. DMA uses static buffers and does not allocate from this heap.
 The link includes only referenced sections of the existing toolchain's libc,
 libm and libgcc. No libstdc++ is required. Arduino's size report includes the
 reserved heap and stack. Linker assertions and verify_firmware.py check bounds.
@@ -45,18 +45,12 @@ existing backlight wiring in the preceding UC3Bduino_ILI9341 test.
 The display's MISO is optional for write-only operation. Touch/SD were reported
 disconnected. Those earlier results do not establish TFT_eSPI or PDCA output.
 
-## Next checkpoints
-
-Checkpoint 2 will add the regular TFT_eSPI ILI9341 demo and measured benchmark.
-Checkpoint 3 will add optional PDCA transmission, ownership/completion/timeout
-tests and a DMA comparison benchmark. Their status is pending until committed
-and tested. No TFT_eSPI or PDCA hardware pass is claimed at checkpoint 1.
+## Hardware references
 
 Hardware references are the [UC3B datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/doc32059.pdf)
 chapters 16/18 and silicon errata, plus the installed official uc3b0256.h and
 pdca module header. SPI RX PID=6, TX PID=12, seven channels, 16-bit counters.
-The remaining PDCA register, transfer-width and errata details must be verified
-before checkpoint 3 implementation.
+Register/width/errata verification and implementation are described below.
 
 Checkpoint 1 validation: CompileSmoke PASS with AVR32-GCC/G++ 4.3.2, 16652 bytes flash and 6680 bytes reserved/global SRAM including the 4-KiB heap and 1-KiB stack. ELF/HEX/BIN bounds PASS. All 21 existing Arduino examples compiled and passed layout checks. All 33 native regression test executables PASS. Physical TFT_eSPI output is not yet tested.
 
@@ -93,4 +87,267 @@ comparison baseline. All-rotation visual inspection, readback from the TFT,
 touch/SD and electrical timing remain unverified. Local evidence is retained
 under .scratch/tftespi/stage2-*. No DMA hardware pass is claimed here.
 
-Checkpoint 2 validation: all 21 existing Arduino examples and their protected layouts PASS; all 33 native Core regression executables PASS; TFT_eSPI processor port test PASS; real normal-SPI demo and owner visual acceptance PASS. Checkpoint 3 implementation begins after this commit.
+Checkpoint 2 validation: all 21 existing Arduino examples and their protected layouts PASS; all 33 native Core regression executables PASS; TFT_eSPI processor port test PASS; real normal-SPI demo and owner visual acceptance PASS. The checkpoint 3 implementation and results follow below.
+
+
+## Checkpoint 3: optional SPI TX PDCA
+
+The core reserves PDCA channel 0 exclusively from beginDMA() through endDMA().
+Channel-0 hardware state indicating use (enable/counters/IRQ mask), or any other
+channel selecting SPI TX even when disabled, is rejected.
+The implementation leaves other channels, USB interrupts and timer interrupts
+alone. Applications must not reconfigure channel 0 or the SPI bus from another
+driver/ISR while it is reserved. One foreground SPI/TFT DMA owner is supported.
+
+Verified against the [official UC3B datasheet, 32059L](https://ww1.microchip.com/downloads/en/DeviceDoc/doc32059.pdf),
+chapters 16/18 and chapter 31 errata, and installed Atmel uc3b0256.h/pdca_102.h:
+seven channels at 0xFFFF0000, 0x40-byte channel stride, SPI TX PID=12, RX PID=6,
+16-bit counters, BYTE/HALFWORD/WORD memory increments of 1/2/4. The selected
+BYTE mode converts each source byte to the low bits of the peripheral word,
+matching an 8-bit SPI frame. Compile-time checks verify the device ABI, including
+ISR offset 0x2C. Both HSB/PBA clocks are enabled. IRQ sources and reload counters
+are disabled; TCRR/MARR stay zero. There is no circular mode or RX DMA.
+
+The driver checks both TCR==0 and a freshly sampled SPI TXEMPTY after the counter
+read. This ordering avoids mistaking an old empty shifter for completion of a
+very short transfer. TX-only reception is discarded; expected RX OVRES is
+cleared by reading SR. Mode faults and PDCA TERR remain errors. The same PID is
+never duplicated on another channel. Abort disables PDCA, observes the
+disable acknowledgement and resets SPI; two NOPs precede stopping SPI as required
+by SPI/PDCA errata. Reset/re-enable recovers a stalled TX handshake after TERR.
+The channel keeps PID=12 between blocks and is unreserved only at end/abort.
+
+### Core API and ownership
+
+```cpp
+SPI.begin();
+SPI.beginTransaction(SPISettings(4000000, MSBFIRST, SPI_MODE0));
+if (SPI.beginDMA() && SPI.transferDMA(bytes, byteCount)) {
+  // bytes must remain valid and unchanged here; CS stays asserted.
+  bool sent = SPI.waitDMA(1000);
+  // Check sent AND SPI.lastError(). On a failed stop, retain the buffer
+  // while SPI.isDMABusy() remains true.
+}
+SPI.endDMA();
+SPI.endTransaction();
+```
+
+transferDMA length is **bytes**, not pixels: 0 is a no-op, maximum 65535 per
+submission. MSBFIRST and SPI modes 0..3 are supported. Normal polling SPI still
+supports LSBFIRST; raw DMA rejects it. SRAM 0x00000004..0x00007FFF and application
+flash 0x80002000..0x8003FFFF are allowed, with overflow-safe range checks. Byte
+sources may be unaligned. MMIO, null with nonzero length and bootloader flash are
+rejected. dmaBufferValid(pointer,bytes) validates the same mapped source ranges;
+it cannot establish the size/lifetime of a C++ allocation, which the caller owns.
+
+beginDMA is idempotent for this bus. isDMABusy services completion/fault/deadline;
+false means the source is no longer being read. It does not imply a successful
+transfer: inspect lastError as well. waitDMA(0) is a non-cancelling poll. Positive
+waits use wrap-safe CPU COUNT deadlines plus a stalled-counter guard. Each
+submission additionally has its own calculated wire-time deadline plus 100 ms.
+Deadlines are restricted to the safe 31-bit COUNT window. endDMA waits within
+that transfer deadline; SPI.end cancels an outstanding transfer. A fault resets
+SPI, so reinitialize the bus before reuse. Failure to acknowledge PDCA disable
+keeps busy/ownership asserted and prevents reusing the source or starting SPI.
+The C uc3b_spi_dma_last_fault API retains count/status/channel diagnostics.
+
+Transactions do not manage CS. Wait for DMA before releasing CS or changing DC,
+settings or source data. Polling transfers/settings/loopback are rejected while
+DMA is active. Foreground-only APIs never globally mask IRQs across a transfer;
+only the short clock-mask read/modify/write is protected.
+
+### TFT_eSPI API and memory
+
+```cpp
+tft.init();
+tft.setSwapBytes(true);              // native uint16_t RGB565 -> high byte first
+if (tft.initDMA()) {
+  tft.startWrite();
+  tft.setAddrWindow(0, 0, 32, 16);
+  tft.pushPixelsDMA(pixels, 512);     // length is PIXELS here
+  // Application work can run while the final chunk is in flight.
+  tft.dmaWait();
+  tft.endWrite();
+  // tft.lastDMAError() reports a library parameter error or core SPI error.
+}
+tft.deInitDMA();
+```
+
+initDMA(true) is unsupported: software CS is required. The processor port owns
+one static 1024-byte staging buffer, no heap, full framebuffer or double buffer.
+pushPixelsDMA copies/converts up to 512 RGB565 pixels per chunk, waits between
+chunks and returns asynchronously for the last chunk. By return the input has
+been copied, so the raw core buffer-lifetime restriction applies to the internal
+staging buffer rather than the original image. The library waits before reusing
+that staging buffer and before changing CS/DC, including endWrite(). Busy still
+includes the SPI shifter. _swapBytes=false matches the ordinary port's pre-swapped
+input convention; conversion does not mutate the source.
+
+pushImageDMA(x,y,w,h,data,buffer=nullptr) clips to the viewport, honors datum and
+retains the original row stride. Without buffer it preserves source pixels. An
+optional buffer must provide space for the clipped RGB565 image in SRAM; no
+partial source/destination overlap is accepted. buffer==data allows in-place
+clipping. Even with this optional buffer, transmission uses the small internal
+staging buffer. Call startWrite/endWrite around image/pixel DMA, as in upstream.
+
+When DMA is enabled, fillScreen/fillRect's pushBlock uses the same PDCA staging
+path. It completes before CS release. Ordinary graphics remain usable and use
+polling when DMA is disabled. lastDMAError is sticky until DMA is reinitialized;
+after hardware faults reset/reinitialize the SPI/TFT session before continuing.
+The staging buffer costs 1 KiB even in a linked ordinary TFT build. The benchmark
+adds a separate static 1-KiB caller image; there is no 153600-byte framebuffer.
+
+### Programs and installation
+
+Examples in the fork:
+
+- UC3Bduino/CompileSmoke: constructor/API/compiler compatibility.
+- UC3Bduino/ILI9341_Test: regular graphics, color sequence, baseline benchmarks,
+  live counter and active-low red LED, with DMA disabled.
+- UC3Bduino/ILI9341_DMA_Benchmark: polling versus DMA fills, five 200x200
+  rectangles and 100 image blocks of 32x16 pixels at requested 1/4/8 MHz.
+  At the confirmed 12-MHz PBA the calculated clocks are 1/4/6 MHz. Setup takes
+  about 90 seconds; afterward the DMA pattern, counter and LED remain active.
+
+Install **both development branches** together; the published v0.9.0-rc1 core
+does not contain these APIs. No published release/index is replaced. In a normal
+Arduino sketchbook install this fork as libraries/TFT_eSPI (or add the fork ZIP
+through the IDE). Remove duplicate TFT_eSPI installations. The compile output
+must identify the fork and UC3Bduino 0.10.0-dev. If an old Boards Manager core
+shadows the local development core, remove that old UC3Bduino package first or
+use the isolated CLI configuration below.
+
+From a checkout of the core branch on this owner's Windows machine:
+
+```powershell
+$sketchbook = Join-Path $PWD '.scratch/tftespi/sketchbook'
+./scripts/install-arduino-hardware.ps1 `
+  -SketchbookPath $sketchbook `
+  -ToolchainPath 'C:/Program Files (x86)/Atmel/AVR Tools/AVR32 Toolchain' `
+  -DfuToolPath 'C:/Users/admin/AppData/Local/UC3Bduino/tools/dfu-programmer-1.1.0/dfu-programmer.exe' `
+  -Osc0Hz 12000000 -LegacyDevice AT32UC3B0256 `
+  -UsbVendorId 0x2341 -UsbProductId 0x003e -EnableLegacyAutoUpload
+git clone --branch codex/uc3b-support https://github.com/basti0772/TFT_eSPI.git "$sketchbook/libraries/TFT_eSPI"
+$config = Join-Path $PWD '.scratch/tftespi/arduino-cli.yaml'
+@{ directories = @{
+  user = $sketchbook
+  data = (Join-Path $PWD '.scratch/tftespi/arduino-data')
+  downloads = (Join-Path $PWD '.scratch/tftespi/downloads')
+} } | ConvertTo-Json | Set-Content $config
+arduino-cli --config-file $config core update-index
+$example = "$sketchbook/libraries/TFT_eSPI/examples/UC3Bduino/ILI9341_Test"
+$build = Join-Path $PWD '.scratch/tftespi/user-build'
+arduino-cli --config-file $config compile --fqbn uc3bduino:avr32:uc3b0256 --build-path $build $example
+python tests/verify_firmware.py $build --basename ILI9341_Test.ino
+arduino-cli --config-file $config upload --fqbn uc3bduino:avr32:uc3b0256 --port COM8 --input-dir $build $example
+```
+
+The shown VID/PID and legacy auto-reset opt-in are this owner's previously
+provided local test configuration for the verified AT32UC3B0256/12-MHz/factory
+DFU 1.0.2 board. Public core USB defaults remain unconfigured. Other assemblies
+must supply their own appropriate USB identity and confirmed clock/device
+configuration. On first installation of an auto-reset capable application,
+enter factory DFU once and use the protected manual uploader instead:
+
+```powershell
+./tools/upload-dfu.ps1 -Firmware "$build/ILI9341_Test.ino.hex" `
+  -ToolPath 'C:/Users/admin/AppData/Local/UC3Bduino/tools/dfu-programmer-1.1.0/dfu-programmer.exe' `
+  -LegacyDevice AT32UC3B0256
+```
+
+Subsequent uploads can use the existing protected automatic CDC-to-DFU path.
+Close the serial monitor before uploading. Select the actual COM port (COM8 in
+this session), then open the monitor at 115200 baud. No sketch waits for a COM
+connection. Replace ILI9341_Test with ILI9341_DMA_Benchmark to build the DMA demo.
+User_Setups/Setup_UC3B_ILI9341.h starts at 1 MHz and permits CS/DC/RST overrides;
+MOSI/MISO/SCK must follow the core-selected hardware route. TFT_MISO=-1 supports
+write-only assemblies. A custom setup can define confirmed TFT_BL/polarity and
+UC3B_TFT_ROTATION, with no guessed backlight GPIO.
+
+### Validation and limitations
+
+Native tests exercise DMA length/address overflow and boundaries, unaligned
+sources, modes 0..3, MSB/LSB rules, a stale-TXEMPTY race, multi-block ownership,
+timeouts with wrapped/frozen COUNT, transfer faults, rejected concurrent bus
+operations, stuck disable acknowledgement, cancellation and recovery. The fork
+test compiles the actual UC3B processor functions and real SPI C++ wrappers with
+a synthetic HAL, covering color bytes, chunk boundaries, asynchronous return,
+clipping, source stride/datum and invalid inputs. These are software/MMIO-model
+results, not electrical measurements.
+
+The real board runs SPI mode 0, with normal/DMA switching, repeated blocks,
+USB CDC, protected automatic DFU upload/readback and a live timer-driven demo.
+GPIO/timing/ADC/UART/USB/SPI/Wire host regressions and all existing core example
+builds cover the remaining software interfaces. Physical ADC/UART/I2C signals,
+SPI modes 1..3, RX DMA, display readback, all rotations, touch/SD, other MCU/clock
+profiles, electrical clock/CS timing and other TFT processor backends have not
+been hardware-tested here. Foreground iteration counts during DMA are an
+availability demonstration, **not CPU utilization percentages**. Payload rates
+exclude command overhead in the byte count but include call/setup time in the
+measured elapsed time.
+
+
+## Checkpoint 3 results — 2026-12-03
+
+Final unique hardware build: `cd0e847d-eed0-4b12-8609-eaae00ad376f`. Protected automatic CDC-to-DFU
+upload, bootloader/protection checks, mandatory flash readback and application
+CDC return PASS. The firmware completed all six benchmark cases and reported
+SPI/DMA error 0 with a continuing millisecond counter. The ordinary TFT_eSPI
+demo already has owner visual acceptance (checkpoint 2). Owner confirmation of
+the final DMA image/LED is still pending; it is not claimed as a visual PASS.
+
+Real board micros() results (not simulated). Frequencies are calculated from
+the confirmed 12-MHz PBA, not measured with an oscilloscope:
+
+| Mode | Requested Hz | Calculated Hz | Full fill us | Fill payload B/s | 5 rectangles us | 100 image blocks us | Foreground iterations |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| polling | 1000000 | 1000000 | 6730966 | 22819 | 17547275 | 4700450 | 0 |
+| DMA | 1000000 | 1000000 | 1242991 | 123572 | 3239381 | 1098794 | 49480 |
+| polling | 4000000 | 4000000 | 5917510 | 25956 | 15411140 | 4151417 | 0 |
+| DMA | 4000000 | 4000000 | 321495 | 477767 | 839697 | 477717 | 11596 |
+| polling | 8000000 | 6000000 | 5508055 | 27886 | 14344897 | 3875286 | 0 |
+| DMA | 8000000 | 6000000 | 219256 | 700550 | 573232 | 413029 | 8204 |
+
+At calculated 6 MHz the full-fill comparison is about 25.1x faster with PDCA.
+This speedup compares against this port's conservative polling implementation,
+not an optimized upstream ESP/STM32 backend. CPU iteration counts are synthetic
+foreground work completed during DMA image transfers, not CPU load percentages.
+Local raw evidence is .scratch/tftespi/stage3-cdc.log and stage3-upload.log.
+
+Final real AVR32-GCC/G++ 4.3.2 and protected ELF/HEX/BIN layout checks:
+
+| Program | Flash bytes | Global/reserved SRAM bytes |
+| --- | ---: | ---: |
+| CompileSmoke | 20388 | 7748 |
+| ILI9341_Test, DMA disabled | 24872 | 6804 |
+| ILI9341_DMA_Benchmark | 26964 | 7832 |
+| DMA hardware image with unique build identifier | 26996 | 7832 |
+
+SRAM totals include the reserved 4096-byte heap and 1024-byte stack. The physical
+image therefore leaves 24932 bytes outside global/reserved sections; this is
+not an additional dynamically expandable heap. The DMA library staging buffer
+is 1024 bytes; the DMA benchmark's caller image is another 1024 bytes.
+
+- PASS: all 21 existing core examples rebuilt with the final code and passed
+  ELF/HEX/BIN bounds, SRAM layout and undefined-symbol checks.
+- PASS: all three TFT_eSPI examples built through normal Arduino discovery and
+  passed the same layout checks.
+- PASS: 33 native core regression executables, including DMA/MMIO cases, plus
+  the fork's processor/SPI-wrapper test. Modes 0..3, RGB565 order, memory bounds,
+  stale TXEMPTY, multi-block completion, wrap/frozen timeouts, faults and recovery
+  are software-tested. Hardware SPI mode 0 is the physically exercised mode.
+- PASS: 51 synthetic DFU host checks, 56 automatic-upload host checks and 48
+  installation/package host checks. These counts do not represent physical
+  hardware cases. Metadata/source-manifest check: 193 source files, 0.10.0-dev.
+- PASS: final automatic hardware upload/readback/CDC and normal/DMA switching.
+  Physical ADC/UART/I2C signals, other SPI modes, touch/SD and electrical timing
+  remain NOT TESTED as described above. No release assets/index were changed.
+
+Native core checks run from a Visual Studio Developer Command Prompt with
+`tests\run-host-tests.cmd`. The fork test compiles tests/uc3b_spi_port_test.cpp
+with the core's SPI.cpp and SPI_DMA.cpp, the core/variant/src include paths and
+MSVC /W4 /WX /EHsc. Synthetic checks are tests/test_dfu_upload.ps1,
+tests/test_auto_upload.ps1, tests/test_packaging.ps1 and tests/check_package.py.
+Each checkpoint is committed in both repositories; final branch links:
+[UC3Bduino](https://github.com/basti0772/UC3Bduino/tree/codex/spi-dma-tftespi),
+[TFT_eSPI](https://github.com/basti0772/TFT_eSPI/tree/codex/uc3b-support).

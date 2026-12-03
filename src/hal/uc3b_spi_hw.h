@@ -28,6 +28,7 @@ typedef char spi_layout_check[(AVR32_SPI_ADDRESS == 0xffff2400UL
 #define SPI_HW_EMPTY AVR32_SPI_SR_TXEMPTY_MASK
 #define SPI_HW_ENABLED AVR32_SPI_SR_SPIENS_MASK
 #define SPI_HW_ERRORS (AVR32_SPI_SR_MODF_MASK | AVR32_SPI_SR_OVRES_MASK)
+#define SPI_HW_OVERRUN AVR32_SPI_SR_OVRES_MASK
 static inline bool spi_hw_foreground(void)
 {
     uint32_t sr = __builtin_mfsr(AVR32_SR);

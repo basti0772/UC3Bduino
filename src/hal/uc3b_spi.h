@@ -3,6 +3,7 @@
 #define UC3B_SPI_H
 #include <stdbool.h>
 #include <stdint.h>
+#include <stddef.h>
 /* Explicit board build option. Route 1 avoids the OSC0 PA18/PA19 pads. */
 #ifndef UC3BDUINO_SPI_ROUTE
 #define UC3BDUINO_SPI_ROUTE 0
@@ -15,9 +16,9 @@ extern "C" {
 #endif
 enum {
     UC3B_SPI_OK = 0, UC3B_SPI_NOT_STARTED, UC3B_SPI_ARGUMENT,
-    UC3B_SPI_CONTEXT, UC3B_SPI_TIMEOUT, UC3B_SPI_HARDWARE
+    UC3B_SPI_CONTEXT, UC3B_SPI_TIMEOUT, UC3B_SPI_HARDWARE, UC3B_SPI_BUSY
 };
-/* Single master, foreground only. No ISR, DMA or automatic chip select.
+/* Single master, foreground only. No ISR or automatic chip select.
  * Route 0: PA14=MOSI/A, PA25=MISO/A, PA15=SCK/A.
  * Route 1: PA29=MOSI/C, PA28=MISO/C, PA17=SCK/C. Caller owns chip selects.
  */
@@ -30,6 +31,19 @@ bool uc3b_spi_active(void);
 uint32_t uc3b_spi_clock_hz(void);
 uint8_t uc3b_spi_error(void);
 void uc3b_spi_clear_error(void);
+/* Optional PDCA byte stream, MSBFIRST, 0..65535 bytes per submission.
+ * Source remains owned by caller and immutable until busy() becomes false.
+ * Busy includes the SPI shifter. wait(0) is a non-cancelling poll.
+ */
+bool uc3b_spi_dma_begin(void);
+bool uc3b_spi_dma_transfer(const void *buffer, size_t length);
+bool uc3b_spi_dma_busy(void);
+bool uc3b_spi_dma_wait(uint32_t timeout_ms);
+void uc3b_spi_dma_end(void);
+bool uc3b_spi_dma_buffer_valid(const void *buffer, size_t length);
+/* Fault snapshot; reset on submission, retained across abort. Channel packs
+ * SR.TEN bit0, PID bits8..15, ISR bits16..18, HSB/PBA clock-enabled bits30/31. */
+void uc3b_spi_dma_last_fault(uint32_t *remaining, uint32_t *spi_status, uint32_t *channel);
 #ifdef __cplusplus
 }
 #endif
