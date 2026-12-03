@@ -48,6 +48,14 @@ SECTIONS
     {
         *(.rodata .rodata.*)
         . = ALIGN(4);
+        __ctors_start__ = .;
+        KEEP(*(SORT(.ctors.*)))
+        KEEP(*(.ctors))
+        __ctors_end__ = .;
+        __init_array_start__ = .;
+        KEEP(*(SORT(.init_array.*)))
+        KEEP(*(.init_array))
+        __init_array_end__ = .;
     } > FLASH
 
     .data ORIGIN(SRAM) :
@@ -69,6 +77,13 @@ SECTIONS
         __bss_end__ = .;
     } > SRAM
 
+    .heap ALIGN(8) (NOLOAD) :
+    {
+        __heap_start__ = .;
+        . += 4096;
+        __heap_end__ = .;
+    } > SRAM
+
     .stack __stack_bottom__ (NOLOAD) :
     {
         KEEP(*(.stack))
@@ -78,12 +93,13 @@ SECTIONS
     /* Fail explicitly if later code assumes a runtime Stage 1 cannot provide. */
     .unsupported_runtime :
     {
-        KEEP(*(.init .fini .ctors .ctors.* .dtors .dtors.*))
-        KEEP(*(.preinit_array* .init_array* .fini_array*))
+        KEEP(*(.init .fini))
+        KEEP(*(.preinit_array*))
         *(.tdata .tdata.* .tbss .tbss.* .got .got.* .plt .plt.*)
     } > SRAM
 
-    /DISCARD/ : { *(.comment .note.GNU-stack) }
+    /* No firmware exit phase. Global destructors are deliberately not run. */
+    /DISCARD/ : { *(.comment .note.GNU-stack .dtors .dtors.* .fini_array*) }
 }
 
 ASSERT(_start == ORIGIN(FLASH), "Reset entry must be at the flash base")
@@ -99,5 +115,6 @@ ASSERT(__usb_vector_offset == 0x10c, "Unexpected USB vector offset")
 ASSERT((__exception_vectors | __usb_vector_offset) == __usb_vector,
        "USB autovector must obey EVBA OR offset")
 ASSERT(__bss_end__ <= __stack_bottom__, "SRAM data overlaps reserved stack")
+ASSERT(__heap_end__ <= __stack_bottom__, "SRAM heap overlaps reserved stack")
 ASSERT(__flash_end__ <= ORIGIN(FLASH) + LENGTH(FLASH), "Flash overflow")
 ASSERT(SIZEOF(.unsupported_runtime) == 0, "Unsupported C++/TLS/PIC runtime")

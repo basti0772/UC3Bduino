@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include "hal/uc3b_clock.h"
 #include "hal/uc3b_system_timer.h"
+extern "C" void uc3b_run_constructors(void);
 
 void init(void)
 {
@@ -15,6 +16,7 @@ void init(void)
 extern "C" int main(void)
 {
     init();
+    uc3b_run_constructors();
     setup();
     for (;;) {
         loop();

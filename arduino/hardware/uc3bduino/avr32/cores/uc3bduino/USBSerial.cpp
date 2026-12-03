@@ -2,7 +2,7 @@
 #include "USBSerial.h"
 #include "usb/usb_cdc.h"
 
-USBSerial SerialUSB; /* Trivial BSS object: no constructor or vtable. */
+USBSerial SerialUSB; /* Print base is initialized by the core constructor table. */
 static size_t usb_write_byte(uint8_t value) { return usb_cdc_write(value) ? 1 : 0; }
 void USBSerial::begin()
 {

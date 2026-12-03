@@ -1,7 +1,20 @@
 /* SPDX-License-Identifier: MIT */
 #pragma once
 #include <stdint.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <math.h>
+#include "pgmspace.h"
 #include "UC3BduinoVersion.h"
+#define ARDUINO_ARCH_UC3B 1
+typedef uint8_t byte;
+typedef bool boolean;
+typedef uint16_t word;
+#define PI 3.14159265358979323846
+#define DEG_TO_RAD (PI / 180.0)
+#define RAD_TO_DEG (180.0 / PI)
 
 #define LOW 0
 #define HIGH 1
@@ -22,6 +35,8 @@ unsigned long millis(void);
 unsigned long micros(void);
 void delay(unsigned long ms);
 void delayMicroseconds(unsigned int us);
+char *dtostrf(double value, signed char width, unsigned char precision, char *out);
+char *ltoa(long value, char *out, int base);
 #ifdef __cplusplus
 }
 /* Sketch functions use C++ linkage; the startup entry main uses C linkage. */
@@ -29,6 +44,18 @@ void setup(void);
 void loop(void);
 #include "HardwareSerial.h"
 #include "USBSerial.h"
+#include "WString.h"
+void yield(void);
+long random(long upper);
+#if __cplusplus < 201103L
+#define nullptr 0
+#endif
+#define min(a,b) ((a)<(b)?(a):(b))
+#define max(a,b) ((a)>(b)?(a):(b))
+#define constrain(x,a,b) ((x)<(a)?(a):((x)>(b)?(b):(x)))
 #endif
 
 #include "pins_arduino.h"
+static inline uint32_t digitalPinToBitMask(uint32_t pin) {
+    return pin < NUM_DIGITAL_PINS ? (1UL << uc3b_pin_map[pin].pin) : 0;
+}

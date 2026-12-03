@@ -25,6 +25,7 @@ size_t Print::write(const char *text)
 }
 
 size_t Print::print(const char *text) { return write(text); }
+size_t Print::print(const String &text) { return write(text.c_str()); }
 size_t Print::print(char value) { return write((uint8_t)value); }
 size_t Print::print(int value) { return print((long)value); }
 size_t Print::print(unsigned int value) { return print((unsigned long)value); }
@@ -53,6 +54,7 @@ size_t Print::print(unsigned long value)
 size_t Print::println() { return write("\r\n"); }
 #define PRINTLN(type) size_t Print::println(type value) { size_t n = print(value); return n + println(); }
 PRINTLN(const char *)
+PRINTLN(const String &)
 PRINTLN(char)
 PRINTLN(int)
 PRINTLN(unsigned int)

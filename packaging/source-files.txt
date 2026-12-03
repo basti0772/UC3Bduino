@@ -18,9 +18,12 @@ arduino/hardware/uc3bduino/avr32/cores/uc3bduino/SPI.h
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/UC3BduinoVersion.h
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/USBSerial.cpp
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/USBSerial.h
+arduino/hardware/uc3bduino/avr32/cores/uc3bduino/WString.h
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/Wire.cpp
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/Wire.h
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/main.cpp
+arduino/hardware/uc3bduino/avr32/cores/uc3bduino/pgmspace.h
+arduino/hardware/uc3bduino/avr32/cores/uc3bduino/runtime.cpp
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/wiring_analog.cpp
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/wiring_digital.cpp
 arduino/hardware/uc3bduino/avr32/cores/uc3bduino/wiring_time.cpp
@@ -56,6 +59,7 @@ docs/RELEASE_PLAN.md
 docs/ROADMAP.md
 docs/SERIAL.md
 docs/SPI.md
+docs/SPI_DMA.md
 docs/TESTING.md
 docs/THIRD_PARTY.md
 docs/THIRD_PARTY_NOTICES.md
@@ -157,6 +161,7 @@ src/usb/usb_device_core.h
 src/usb/usb_fifo.h
 tests/adc_test.c
 tests/analog_api_test.cpp
+tests/arduino_compat_test.cpp
 tests/bootloader_test.c
 tests/check_package.py
 tests/i2c_hal_test.c

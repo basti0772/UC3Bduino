@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 name=UC3Bduino AVR32 (Experimental)
-version=0.9.0-rc2
+version=0.10.0-dev
 
 # Installer writes an absolute bin path in platform.local.txt. Empty means PATH.
 compiler.path=
@@ -37,12 +37,12 @@ recipe.ar.pattern="{compiler.path}{compiler.ar.cmd}" rcs "{archive_file_path}" "
 
 # Force extraction of the shared reset object from core.a. It then references main.
 # Retain the shared linker's explicit rejection of unsupported C++ constructors.
-recipe.c.combine.pattern="{compiler.path}{compiler.cpp.cmd}" {compiler.target.flags} -nostdlib -nostartfiles -Wl,--gc-sections -Wl,--no-undefined -Wl,--undefined=_start "-Wl,-Map,{build.path}/{build.project_name}.map" "-T{runtime.platform.path}/system/at32uc3b0256.ld" {compiler.c.elf.extra_flags} -Wl,--start-group {object_files} "{archive_file_path}" {compiler.libraries.ldflags} -Wl,--end-group -o "{build.path}/{build.project_name}.elf"
+recipe.c.combine.pattern="{compiler.path}{compiler.cpp.cmd}" {compiler.target.flags} -nostdlib -nostartfiles -Wl,--gc-sections -Wl,--no-undefined -Wl,--undefined=_start "-Wl,-Map,{build.path}/{build.project_name}.map" "-T{runtime.platform.path}/system/at32uc3b0256.ld" {compiler.c.elf.extra_flags} -Wl,--start-group {object_files} "{archive_file_path}" {compiler.libraries.ldflags} -lc -lm -lgcc -Wl,--end-group -o "{build.path}/{build.project_name}.elf"
 recipe.objcopy.hex.pattern="{compiler.path}{compiler.objcopy.cmd}" -O ihex "{build.path}/{build.project_name}.elf" "{build.path}/{build.project_name}.hex"
 recipe.objcopy.bin.pattern="{compiler.path}{compiler.objcopy.cmd}" -O binary "{build.path}/{build.project_name}.elf" "{build.path}/{build.project_name}.bin"
 recipe.size.pattern="{compiler.path}{compiler.size.cmd}" -A "{build.path}/{build.project_name}.elf"
 recipe.size.regex=^(?:\.reset|\.exception_vectors|\.text|\.rodata|\.data)\s+([0-9]+).*
-recipe.size.regex.data=^(?:\.data|\.bss|\.stack)\s+([0-9]+).*
+recipe.size.regex.data=^(?:\.data|\.bss|\.heap|\.stack)\s+([0-9]+).*
 recipe.output.tmp_file={build.project_name}.hex
 recipe.output.save_file={build.project_name}.{build.variant}.hex
 
