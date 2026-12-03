@@ -81,7 +81,7 @@ def validate(work, url):
                       "-DfuInstallDirectory", str(tool.parent)], "compiler-setup")
     if "dfu-programmer 1.1.0" not in run([str(tool), "--version"], "dfu-version"):
         raise RuntimeError("Unexpected installed DFU version")
-    for name in ("ArduinoMinimal", "Blink", "USBSerialBlink", "USBSerialEcho", "AnalogRead", "SPILoopback"):
+    for name in ("ArduinoMinimal", "Blink", "USBSerialBlink", "USBSerialEcho", "AnalogRead", "SPILoopback", "ILI9341Test"):
         build = work / "build" / name
         sketch = installed / "libraries/UC3BduinoExamples/examples" / name
         run(cli + ["compile", "--fqbn", FQBN, "--build-path", str(build), str(sketch)] + extra, name)

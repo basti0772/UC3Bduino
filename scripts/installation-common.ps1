@@ -4,7 +4,7 @@ Set-StrictMode -Version Latest
 
 function Invoke-Uc3Process {
     param([string]$Program, [string[]]$Arguments, [hashtable]$Environment = @{},
-          [int]$TimeoutSeconds = 60)
+          [int]$TimeoutSeconds = 60, [switch]$AllowFailure)
     # Windows CRT argument quoting; no shell evaluation, also for paths with spaces.
     $quoted = foreach ($arg in $Arguments) {
         '"' + [regex]::Replace([regex]::Replace($arg, '(\\*)"', '$1$1\"'), '(\\+)$', '$1$1') + '"'
@@ -30,10 +30,10 @@ function Invoke-Uc3Process {
         }
         $output = $stdout.GetAwaiter().GetResult()
         $errors = $stderr.GetAwaiter().GetResult()
-        if ($process.ExitCode -ne 0) {
+        if ($process.ExitCode -ne 0 -and -not $AllowFailure) {
             throw "'$Program' exited with $($process.ExitCode).`n$output`n$errors"
         }
-        return [pscustomobject]@{ Output = $output; Errors = $errors }
+        return [pscustomobject]@{ Output = $output; Errors = $errors; ExitCode = $process.ExitCode }
     } finally { $process.Dispose() }
 }
 

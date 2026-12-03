@@ -32,6 +32,27 @@ $environmentNames = @('PATH','AVR32_TOOLCHAIN_PATH','UC3B_DFU_TOOL_PATH','ARDUIN
 $saved = @{}
 foreach ($name in $environmentNames) { $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 try {
+    $preprocessorFixture = Join-Path $work 'preprocessor-fixture.exe'
+    Add-Type -OutputAssembly $preprocessorFixture -OutputType ConsoleApplication -TypeDefinition @'
+using System;
+public static class PreprocessorFixture {
+    public static int Main(string[] args) {
+        Console.WriteLine(String.Join("|", args));
+        if (Array.IndexOf(args, "--missing") >= 0) {
+            Console.Error.WriteLine("C:/test/sketch.ino:2:10: error: Example.h: No such file or directory");
+            return 7;
+        }
+        return 0;
+    }
+}
+'@
+    $preprocessor = Join-Path $root 'scripts/preprocess-arduino.ps1'
+    $preprocessArgs = @('-NoProfile','-ExecutionPolicy','Bypass','-File',$preprocessor,$preprocessorFixture,'-IC:/path with spaces','-DVALUE=17','-E')
+    $preprocessOk = Invoke-Uc3Process 'powershell.exe' $preprocessArgs
+    Assert ($preprocessOk.Output.Trim() -eq '-IC:/path with spaces|-DVALUE=17|-E') 'preprocessor preserves native GCC argv and stdout'
+    $preprocessMissing = Invoke-Uc3Process 'powershell.exe' ($preprocessArgs + '--missing') -AllowFailure
+    Assert ($preprocessMissing.ExitCode -eq 7) 'preprocessor preserves compiler failure exit code'
+    Assert ($preprocessMissing.Errors -match 'fatal error: Example.h' -and $preprocessMissing.Errors -match '#include <Example.h>') 'legacy missing-header diagnostic supports Arduino library discovery'
     $bin = Join-Path $work 'toolchain with spaces/bin'
     [void](New-Item -ItemType Directory -Path $bin)
     $fixture = Join-Path $bin 'avr32-gcc.exe'
@@ -102,6 +123,9 @@ class Fixture {
     Assert ((Get-FileHash -LiteralPath (Join-Path $context.Platform 'cores/uc3bduino/SPI.cpp')).Hash -eq
         (Get-FileHash -LiteralPath (Join-Path $root 'arduino/hardware/uc3bduino/avr32/cores/uc3bduino/SPI.cpp')).Hash) 'installer preserves SPI core source'
     Assert (Test-Path -LiteralPath (Join-Path $context.Platform 'libraries/UC3BduinoExamples/examples/SPILoopback/SPILoopback.ino')) 'installer includes SPI loopback example'
+    Assert (Test-Path -LiteralPath (Join-Path $context.Platform 'libraries/UC3Bduino_ILI9341/src/UC3Bduino_ILI9341.cpp')) 'installer includes separate ILI9341 library'
+    Assert (Test-Path -LiteralPath (Join-Path $context.Platform 'libraries/UC3BduinoExamples/examples/ILI9341Test/BoardConfig.h')) 'installer preserves editable display board configuration'
+    Assert (Test-Path -LiteralPath (Join-Path $context.Platform 'tools/preprocess-arduino.ps1')) 'installer includes GCC 4.3 library discovery adapter'
     Assert ((Get-FileHash -LiteralPath (Join-Path $context.Platform 'cores/uc3bduino/Wire.cpp')).Hash -eq
         (Get-FileHash -LiteralPath (Join-Path $root 'arduino/hardware/uc3bduino/avr32/cores/uc3bduino/Wire.cpp')).Hash) 'installer preserves Wire core source'
     Assert (Test-Path -LiteralPath (Join-Path $context.Platform 'libraries/UC3BduinoExamples/examples/WireApiSmoke/WireApiSmoke.ino')) 'installer includes Wire API smoke example'

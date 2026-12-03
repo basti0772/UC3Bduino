@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.0-rc2 preparation
+
+- Add the separate UC3Bduino_ILI9341 library, original bitmap font, clipped RGB565
+  drawing and an editable ILI9341Test demo with optional CDC benchmarks.
+- Keep the existing SPI HAL/API and add explicit alternate routing, divider and
+  route tests. Preserve bounded polling and GPIO-controlled chip selects.
+- Adapt GCC 4.3.2 missing-header diagnostics for Arduino library discovery.
+- Prepare an isolated development package. A subsequent connected-display test
+  passed two protected automatic uploads, CDC identification, real benchmarks
+  and owner-confirmed image/animation/counter/LED output. Electrical timing,
+  all-rotation hardware checks, touch and SD remain unverified.
+
 ## 0.9.0-rc1 — Arduino Boards Manager release candidate
 
 - Windows x64 package for the 12 MHz reference board, external compiler setup and verified dfu-programmer download. The IDE offers explicit legacy DFU target confirmation.

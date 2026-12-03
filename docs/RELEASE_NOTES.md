@@ -1,6 +1,18 @@
-# UC3Bduino v0.9.0-rc1
+# UC3Bduino v0.9.0-rc2 preparation
 
-Experimental Windows x64 Boards Manager release for the AT32UC3B0256 with a 12 MHz OSC0 crystal. Install the platform from Boards Manager, then configure the external AVR32 GCC toolchain and dfu-programmer using the [Windows installation guide](https://github.com/basti0772/UC3Bduino/releases/download/v0.9.0-rc1/INSTALL_ARDUINO_WINDOWS.md).
+Development candidate for AT32UC3B0256 / 12-MHz OSC0, based on the public
+0.9.0-rc1 commit 75cf32f. This candidate is prepared on codex/spi-ili9341.
+Install from source as described in [ILI9341](ILI9341.md). Publication of rc2 is
+pending. The public Boards Manager index currently serves rc1.
+
+- Separate UC3Bduino_ILI9341 0.1.0 library with RGB565 geometry, original 5x7
+  font, 64-byte block writes, bounded errors and no heap/framebuffer.
+- ILI9341Test demo with editable BoardConfig.h, inactive touch/SD/external chip
+  selects, color sequence, shapes, text, animation and optional CDC benchmarks.
+- Existing hardware SPI APIs retained, with an explicit alternate route and
+  tests for both variants, all modes and PBA-derived divider rounding.
+- Arduino library discovery adapter for GCC 4.3.2 diagnostics and native Windows
+  argument preservation. No external graphics dependency.
 
 Index URL for Arduino IDE 2.x
 
@@ -8,6 +20,16 @@ Index URL for Arduino IDE 2.x
 
 Board **UC3Bduino AT32UC3B0256**, FQBN `uc3bduino:avr32:uc3b0256`. Includes GPIO, timing, UART, ADC, native USB CDC, SPI and the existing Wire software master. The red D1 is active-low on PA23. Configure authorized USB application IDs locally to enable CDC. The default upload uses manual factory DFU with image, target, boot-protection and readback checks.
 
-The cumulative firmware baseline is `8619776`. Earlier tests on the revision I reference board covered Blink, protected DFU, USB CDC, automatic upload and internal SPI loopback. Hardware validation is pending for UART, ADC, an external SPI slave, an external I²C device, timing accuracy and long-term USB stability. An intermittent Windows CDC reopening/descriptor failure has been observed. ARDUINO IDE GUI: NOT TESTED.
+Validation for this change includes 21 real AVR32-GCC 4.3.2 example builds with
+ELF/HEX/BIN and protected memory-layout checks, plus native protocol/regression
+tests. Hardware follow-up on 2026-12-03 passed two protected automatic uploads,
+current-build CDC identification and the real four-rate benchmark. The owner
+confirmed the displayed image, movement, counter and blinking LED. Measured
+fill times were 5.732 / 4.913 / 4.504 s at calculated 1 / 4 / 6 MHz SPI.
+Full measurements and remaining checks are in ILI9341.md. Physical SPI clock
+measurement and rc2 IDE GUI remain NOT TESTED. Verify signal assignments and
+backlight requirements for each assembly.
+Historical internal loopback/USB/DFU evidence is documented separately in SPI.md.
+The earlier intermittent Windows CDC reopening/descriptor failure remains open.
 
 The project distributes its original sources and retained notices under their respective licenses. AVR32 GCC/G++ 4.3.2 and compatible Binutils are separate prerequisites. The setup helper verifies the original dfu-programmer 1.1.0 upstream Windows x64 archive by size and SHA-256.

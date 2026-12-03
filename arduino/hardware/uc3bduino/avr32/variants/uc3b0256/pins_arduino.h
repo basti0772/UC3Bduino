@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #pragma once
 #include "hal/uc3b_gpio.h"
+#include "hal/uc3b_spi.h"
 #include "test_pin_config.h"
 
 #define NUM_DIGITAL_PINS 16

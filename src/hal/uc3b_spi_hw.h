@@ -19,7 +19,10 @@ typedef char spi_layout_check[(AVR32_SPI_ADDRESS == 0xffff2400UL
     && AVR32_SPI_CSR0_NCPHA_MASK == 2 && AVR32_SPI_CSR0_CPOL_MASK == 1
     && AVR32_SPI_MOSI_0_0_PIN == 14 && AVR32_SPI_MOSI_0_0_FUNCTION == 0
     && AVR32_SPI_MISO_0_0_PIN == 25 && AVR32_SPI_MISO_0_0_FUNCTION == 0
-    && AVR32_SPI_SCK_0_0_PIN == 15 && AVR32_SPI_SCK_0_0_FUNCTION == 0) ? 1 : -1];
+    && AVR32_SPI_SCK_0_0_PIN == 15 && AVR32_SPI_SCK_0_0_FUNCTION == 0
+    && AVR32_SPI_MOSI_0_2_PIN == 29 && AVR32_SPI_MOSI_0_2_FUNCTION == 2
+    && AVR32_SPI_MISO_0_2_PIN == 28 && AVR32_SPI_MISO_0_2_FUNCTION == 2
+    && AVR32_SPI_SCK_0_1_PIN == 17 && AVR32_SPI_SCK_0_1_FUNCTION == 2) ? 1 : -1];
 #define SPI_HW_TDRE AVR32_SPI_SR_TDRE_MASK
 #define SPI_HW_RDRF AVR32_SPI_SR_RDRF_MASK
 #define SPI_HW_EMPTY AVR32_SPI_SR_TXEMPTY_MASK
@@ -60,11 +63,17 @@ static inline void spi_hw_write(uint8_t value) { AVR32_SPI.tdr = value; }
 static inline uint8_t spi_hw_read(void) { return (uint8_t)AVR32_SPI.rdr; }
 static inline void spi_hw_pins(bool enable)
 {
+#if UC3BDUINO_SPI_ROUTE == 0
     const uint8_t pads[] = { 14, 25, 15 };
+    const uint8_t function = 0;
+#else
+    const uint8_t pads[] = { 29, 28, 17 };
+    const uint8_t function = 2;
+#endif
     unsigned int i;
     for (i = 0; i < sizeof(pads); ++i) {
         Uc3bGpioPin pin = { 0, pads[i] };
-        if (enable) { (void)uc3b_gpio_select_peripheral(pin, 0); }
+        if (enable) { (void)uc3b_gpio_select_peripheral(pin, function); }
         else { (void)uc3b_gpio_config_input(pin); }
     }
 }

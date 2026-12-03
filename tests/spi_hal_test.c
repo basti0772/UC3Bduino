@@ -107,6 +107,10 @@ int main(void)
     before = writes;
     assert(!uc3b_spi_transfer(0, &rx) && writes == before);
     assert(uc3b_spi_begin());
+    mock_status &= ~SPI_HW_TDRE;
+    before = writes;
+    assert(!uc3b_spi_transfer(0, &rx) && writes == before && uc3b_spi_error() == UC3B_SPI_TIMEOUT);
+    assert(uc3b_spi_begin());
     no_receive = frozen_count = true; status_reads = 0;
     assert(!uc3b_spi_transfer(0, &rx) && status_reads <= SPI_POLL_LIMIT + 2);
     no_receive = frozen_count = false;
@@ -114,6 +118,21 @@ int main(void)
     assert(uc3b_spi_begin() && uc3b_spi_clock_hz() == 57600);
     assert(uc3b_spi_configure(452, false, 0) && (mock_csr >> 8) == 255);
     assert(uc3b_spi_transfer(0x55, &rx));
+    {
+        const uint32_t clocks[] = {8000000UL,12000000UL,16000000UL,60000000UL};
+        const uint32_t requests[] = {1000000UL,4000000UL,8000000UL,12000000UL,UINT32_MAX};
+        unsigned int c, r;
+        for (c = 0; c < sizeof(clocks)/sizeof(clocks[0]); ++c) {
+            mock_cpu = mock_pba = clocks[c];
+            for (r = 0; r < sizeof(requests)/sizeof(requests[0]); ++r) {
+                uint32_t divider = mock_pba / requests[r] + (mock_pba % requests[r] != 0);
+                if (divider < 2) { divider = 2; }
+                assert(uc3b_spi_configure(requests[r], false, 0));
+                assert((mock_csr >> 8) == divider);
+                assert(uc3b_spi_clock_hz() == mock_pba/divider && uc3b_spi_clock_hz() <= requests[r]);
+            }
+        }
+    }
     uc3b_spi_end(); before = resets; uc3b_spi_end();
     assert(!uc3b_spi_active() && resets == before);
     puts("PASS: SPI modes/dividers, all-byte bit reversal, timeout/wrap/frozen counter, errors, context and recovery (mock MMIO)");
