@@ -7,8 +7,10 @@
 - Keep the existing SPI HAL/API and add explicit alternate routing, divider and
   route tests. Preserve bounded polling and GPIO-controlled chip selects.
 - Adapt GCC 4.3.2 missing-header diagnostics for Arduino library discovery.
-- Prepare an isolated development package. Physical display and timing tests
-  remain NOT TESTED because the owner reported no attached hardware.
+- Prepare an isolated development package. A subsequent connected-display test
+  passed two protected automatic uploads, CDC identification, real benchmarks
+  and owner-confirmed image/animation/counter/LED output. Electrical timing,
+  all-rotation hardware checks, touch and SD remain unverified.
 
 ## 0.9.0-rc1 — Arduino Boards Manager release candidate
 

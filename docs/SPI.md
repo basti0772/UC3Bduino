@@ -170,7 +170,8 @@ outside this acceptance. The earlier USB reconnect descriptor error remains open
 The separate [ILI9341 driver and demo](ILI9341.md) use the ordinary SPI API.
 Its 64-byte buffers deliberately exercise Arduino's in-place buffer transfers.
 The 0.9.0-rc2 preparation adds both-route variant tests and divider tests across
-8/12/16/60-MHz PBA clocks. Hardware display and external timing are NOT TESTED.
+8/12/16/60-MHz PBA clocks. The subsequent hardware display acceptance and
+measured benchmark are recorded in ILI9341.md. Electrical timing is unmeasured.
 
 - [AT32UC3B complete datasheet 32059L](https://ww1.microchip.com/downloads/en/DeviceDoc/doc32059.pdf):
   table 4-1, clock map, §§18.6–18.8 and §31.2 silicon errata. Register/pin layout is

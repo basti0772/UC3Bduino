@@ -22,9 +22,13 @@ Board **UC3Bduino AT32UC3B0256**, FQBN `uc3bduino:avr32:uc3b0256`. Includes GPIO
 
 Validation for this change includes 21 real AVR32-GCC 4.3.2 example builds with
 ELF/HEX/BIN and protected memory-layout checks, plus native protocol/regression
-tests. Hardware display, measured SPI timing, real benchmarks and rc2 IDE GUI
-are NOT TESTED. The owner reported no attached hardware on 2026-12-03. Proposed
-CS/DC/RST assignments and backlight requirements must be checked before use.
+tests. Hardware follow-up on 2026-12-03 passed two protected automatic uploads,
+current-build CDC identification and the real four-rate benchmark. The owner
+confirmed the displayed image, movement, counter and blinking LED. Measured
+fill times were 5.732 / 4.913 / 4.504 s at calculated 1 / 4 / 6 MHz SPI.
+Full measurements and remaining checks are in ILI9341.md. Physical SPI clock
+measurement and rc2 IDE GUI remain NOT TESTED. Verify signal assignments and
+backlight requirements for each assembly.
 Historical internal loopback/USB/DFU evidence is documented separately in SPI.md.
 The earlier intermittent Windows CDC reopening/descriptor failure remains open.
 
