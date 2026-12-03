@@ -293,8 +293,8 @@ Final unique hardware build: `cd0e847d-eed0-4b12-8609-eaae00ad376f`. Protected a
 upload, bootloader/protection checks, mandatory flash readback and application
 CDC return PASS. The firmware completed all six benchmark cases and reported
 SPI/DMA error 0 with a continuing millisecond counter. The ordinary TFT_eSPI
-demo already has owner visual acceptance (checkpoint 2). Owner confirmation of
-the final DMA image/LED is still pending; it is not claimed as a visual PASS.
+demo already has owner visual acceptance (checkpoint 2). Owner visual acceptance of
+the DMA image/LED was subsequently confirmed in the repeat run below.
 
 Real board micros() results (not simulated). Frequencies are calculated from
 the confirmed 12-MHz PBA, not measured with an oscilloscope:
@@ -351,3 +351,28 @@ tests/test_auto_upload.ps1, tests/test_packaging.ps1 and tests/check_package.py.
 Each checkpoint is committed in both repositories; final branch links:
 [UC3Bduino](https://github.com/basti0772/UC3Bduino/tree/codex/spi-dma-tftespi),
 [TFT_eSPI](https://github.com/basti0772/TFT_eSPI/tree/codex/uc3b-support).
+
+
+## Hardware repeat and owner acceptance — 2026-12-03
+
+A fresh uniquely identified build `3146eadf-3bb2-4808-9228-d4bb73943a57` was compiled from
+core 3fd9f00 and TFT_eSPI 92ceb41, passed ELF/HEX/BIN bounds and SRAM checks,
+and was automatically uploaded on COM8 with mandatory readback. The six
+normal/DMA benchmark cases completed. Three successive CDC reports identified
+the new build, showed an advancing millisecond counter and SPI/DMA error 0.
+
+The owner selected the acceptance option confirming the TFT_eSPI PDCA DMA
+text, red/green/blue rectangles, striped image block, running counter and
+blinking red board LED. **DMA hardware output and owner visual acceptance PASS.**
+
+| Calculated SPI Hz | Polling full fill us | DMA full fill us | DMA fill payload B/s |
+| ---: | ---: | ---: | ---: |
+| 1000000 | 6731771 | 1242859 | 123586 |
+| 4000000 | 5917476 | 321450 | 477834 |
+| 6000000 | 5508013 | 219169 | 700829 |
+
+Frequencies are calculated from the confirmed 12-MHz board profile, not
+electrically measured. Memory remains 26996 flash bytes and 7832 global/reserved
+SRAM bytes for this uniquely identified image. No implementation or release
+assets were changed by the repeat test. Local evidence is retained in
+.scratch/tftespi/dma-retest-3146eadf/{build.log,upload.log,cdc.log,result.json}.
