@@ -2,6 +2,10 @@
 
 ## 0.10.0-dev — TFT_eSPI and optional SPI TX PDCA
 
+- Add a one-buffer PDCA reload queue and source-release tickets for zero-copy
+  ping-pong streams. The TFT_eSPI Plasma_DMA example uses integer LUT rendering,
+  two small banks, one address window per frame and an integrated performance HUD.
+
 - Add global constructor startup, bounded 4-KiB libc heap, virtual Print byte
   dispatch, owning String subset and flash helpers for AVR32-GCC 4.3.2/C++98.
 - Integrate the matching basti0772/TFT_eSPI development fork with a confirmed

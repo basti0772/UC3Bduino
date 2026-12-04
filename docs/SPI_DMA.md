@@ -105,8 +105,8 @@ seven channels at 0xFFFF0000, 0x40-byte channel stride, SPI TX PID=12, RX PID=6,
 16-bit counters, BYTE/HALFWORD/WORD memory increments of 1/2/4. The selected
 BYTE mode converts each source byte to the low bits of the peripheral word,
 matching an 8-bit SPI frame. Compile-time checks verify the device ABI, including
-ISR offset 0x2C. Both HSB/PBA clocks are enabled. IRQ sources and reload counters
-are disabled; TCRR/MARR stay zero. There is no circular mode or RX DMA.
+ISR offset 0x2C. Both HSB/PBA clocks are enabled. IRQ sources are disabled and initial reload counters are zero. The optional
+reload queue is documented below. There is no circular mode or RX DMA.
 
 The driver checks both TCR==0 and a freshly sampled SPI TXEMPTY after the counter
 read. This ordering avoids mistaking an old empty shifter for completion of a
@@ -376,3 +376,62 @@ electrically measured. Memory remains 26996 flash bytes and 7832 global/reserved
 SRAM bytes for this uniquely identified image. No implementation or release
 assets were changed by the repeat test. Local evidence is retained in
 .scratch/tftespi/dma-retest-3146eadf/{build.log,upload.log,cdc.log,result.json}.
+
+
+## PDCA reload queue and Plasma_DMA
+
+The optional SPI_HAS_DMA_RELOAD extension adds queueDMA(source,byteCount) and
+dmaReleasedBuffers(). There is one current source and one queued source in
+PDCA MARR/TCRR. queueDMA starts the source if idle; otherwise it fills the
+empty reload slot. A full slot is rejected with UC3B_SPI_BUSY and never
+overwritten. Length/range/context checks match transferDMA; zero length is a
+no-op. Byte data is sent unchanged, with the caller supplying wire order.
+
+Every successful nonzero transferDMA/queueDMA submission gets the next ticket,
+starting at 1 on a freshly claimed beginDMA session. Idempotent beginDMA does
+not reset it. dmaReleasedBuffers services hardware progress and returns the
+latest ticket whose source is no longer read. Compare tickets with signed
+32-bit differences to handle wrap, and track whether each bank is in use
+separately (ticket zero is valid after wrap). At most two sources are outstanding.
+If sources alias, all tickets using that memory must be released before writes.
+Other library DMA calls also consume tickets, so a custom producer must be
+the sole stream owner. Normal CPU SPI command transfers do not consume tickets.
+
+Reload state is sampled before the current counter. Once TCRR clears, the old
+source is released and the reload source becomes the tracked active source.
+Counter zero can release a source before the SPI shifter empties. isDMABusy and
+waitDMA still include both queued/current transfers and the final TXEMPTY.
+Successful TDIS acknowledgement also releases cancelled sources; a timeout or
+error is not successful transmission. A stuck disable retains ownership.
+Per-queue deadlines include the remaining current and new queued bytes plus
+the existing margin. IRQs stay enabled across rendering and transfers.
+
+The matching TFT_eSPI example is examples/UC3Bduino/Plasma_DMA/Plasma_DMA.ino.
+It uses a 256-entry sine LUT, a RGB565 palette, row/column/diagonal caches and
+two 5120-byte aligned banks, with no full framebuffer or runtime float math.
+TFT_eSPI owns initialization/rotation/address-window/CS; the core streams raw
+wire-order banks directly, avoiding the library staging/conversion copy.
+MARR/TCRR can switch banks without a CPU stop, CS toggle or window command.
+The next frame's first band is rendered while the current final band drains.
+The HUD is integrated into the bands and displays measured FPS, render time,
+foreground wait and stream throughput. See the example README for contracts,
+exact measurement definitions, install/flash commands and limitations.
+
+On the confirmed 12-MHz AT32UC3B0256/ILI9341 assembly, unique firmware
+75925ecd-ce72-47b0-8b81-dc9611439c6c passed upload/readback, CDC return and
+20 performance reports through frame 105 with error 0: 4.53–4.55 FPS, median
+82.687-ms rendering, 220.336-ms complete frame time and 701 decimal kB/s stream
+throughput at calculated 6-MHz SPI. Flash 27228 bytes; global/reserved SRAM
+20044 bytes including 4-KiB heap and 1-KiB stack. The bank pair is 10240 bytes.
+Physical SCK continuity has not been scope/logic-analyzer measured. Owner
+visual acceptance of the plasma/HUD remains pending until explicitly recorded.
+
+
+Plasma regression validation: all 21 existing core Arduino examples rebuilt and
+passed protected ELF/HEX/BIN bounds/SRAM/undefined-symbol checks. CompileSmoke,
+ILI9341_Test and ILI9341_DMA_Benchmark passed the same real AVR32-GCC 4.3.2
+checks with the reload-capable core. All 33 native core regression executables,
+the TFT processor port test and the exhaustive plasma kernel test PASS. The
+final reload test additionally exercises 32-bit ticket wrap. Packaging metadata
+PASS: 0.10.0-dev, 193 source files. Firmware source and the guarded DMA memory
+contract were unchanged after the measured hardware run.

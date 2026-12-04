@@ -37,6 +37,12 @@ void uc3b_spi_clear_error(void);
  */
 bool uc3b_spi_dma_begin(void);
 bool uc3b_spi_dma_transfer(const void *buffer, size_t length);
+/* One additional zero-copy source via MARR/TCRR. Starts if idle. Nonzero
+ * submissions get consecutive tickets from 1, reset by a fresh dma_begin.
+ * released_buffers returns the last ticket no longer read by PDCA. This is
+ * memory ownership, not SPI-shifter completion; errors must also be checked. */
+bool uc3b_spi_dma_queue(const void *buffer, size_t length);
+uint32_t uc3b_spi_dma_released_buffers(void);
 bool uc3b_spi_dma_busy(void);
 bool uc3b_spi_dma_wait(uint32_t timeout_ms);
 void uc3b_spi_dma_end(void);

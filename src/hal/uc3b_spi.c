@@ -9,6 +9,8 @@ static bool started, configured, lsb;
 static uint8_t error_code;
 static uint32_t actual_hz, timeout_cycles;
 static bool dma_owned, dma_running;
+static bool dma_queued;
+static uint32_t dma_submitted, dma_released, dma_active_ticket, dma_queued_ticket;
 static uint32_t dma_started, dma_deadline;
 static uint32_t dma_fault_count, dma_fault_status, dma_fault_channel;
 
@@ -20,7 +22,8 @@ static bool spi_dma_stop(void)
     spi_dma_hw_disable();
     while (spi_dma_hw_enabled() && --polls) { }
     if (spi_dma_hw_enabled()) { return false; }
-    spi_dma_hw_release(); dma_running = false;
+    spi_dma_hw_release(); dma_running = dma_queued = false;
+    dma_released = dma_submitted; /* Also releases cancelled sources after TDIS ACK. */
     return true;
 }
 
@@ -170,6 +173,7 @@ bool uc3b_spi_dma_begin(void)
     }
     if (!spi_dma_hw_available()) { return spi_fail(UC3B_SPI_BUSY); }
     spi_dma_hw_prepare(); dma_owned = true;
+    dma_submitted = dma_released = 0;
     return true;
 }
 bool uc3b_spi_dma_transfer(const void *buffer, size_t length)
@@ -191,6 +195,7 @@ bool uc3b_spi_dma_transfer(const void *buffer, size_t length)
     dma_started = spi_hw_count(); dma_deadline = (uint32_t)cycles;
     dma_fault_count=dma_fault_status=dma_fault_channel=0;
     dma_running = true;
+    dma_queued = false; dma_active_ticket = ++dma_submitted;
     spi_dma_hw_start(buffer,(uint16_t)length);
     return true;
 }
@@ -199,6 +204,14 @@ bool uc3b_spi_dma_busy(void)
     uint32_t status;
     if (!spi_hw_foreground()) { (void)spi_fail(UC3B_SPI_CONTEXT); return dma_running; }
     if (!dma_running) { return false; }
+    /* Observe reload BEFORE the current counter. A queued source can become
+     * active asynchronously; never release it using the previous counter. */
+    if (dma_queued && !spi_dma_hw_reload_remaining()) {
+        dma_released = dma_active_ticket;
+        dma_active_ticket = dma_queued_ticket;
+        dma_queued = false;
+    }
+    if (!dma_queued && !spi_dma_hw_remaining()) { dma_released = dma_active_ticket; }
     status = spi_hw_status();
     /* RX is discarded; OVRES is expected during a TX-only stream. */
     if (spi_dma_hw_error() || (status & (SPI_HW_ERRORS & ~SPI_HW_OVERRUN)) ||
@@ -208,7 +221,7 @@ bool uc3b_spi_dma_busy(void)
         (void)spi_fail(UC3B_SPI_HARDWARE); spi_abort();
     /* Read TXEMPTY AFTER counter zero: an earlier status sample may precede
      * the final PDCA write into TDR, especially for a one-byte submission. */
-    } else if (!spi_dma_hw_remaining() && ((status=spi_hw_status()) & SPI_HW_EMPTY)) {
+    } else if (!dma_queued && !spi_dma_hw_remaining() && ((status=spi_hw_status()) & SPI_HW_EMPTY)) {
         if (!spi_dma_stop()) { (void)spi_fail(UC3B_SPI_HARDWARE); spi_abort(); }
         else { (void)spi_hw_read(); (void)spi_hw_status(); }
     } else if ((uint32_t)(spi_hw_count()-dma_started) >= dma_deadline) {
@@ -217,6 +230,31 @@ bool uc3b_spi_dma_busy(void)
         (void)spi_fail(UC3B_SPI_TIMEOUT); spi_abort();
     }
     return dma_running;
+}
+bool uc3b_spi_dma_queue(const void *buffer, size_t length)
+{
+    uint64_t cycles;
+    uint32_t cpu = uc3b_clock_get_cpu_hz();
+    if (!spi_hw_foreground()) { return spi_fail(UC3B_SPI_CONTEXT); }
+    (void)uc3b_spi_dma_busy();
+    if (!dma_running) { return uc3b_spi_dma_transfer(buffer,length); }
+    if (error_code) { return false; }
+    if (!length) { return true; }
+    if (dma_queued || spi_dma_hw_reload_remaining()) { return spi_fail(UC3B_SPI_BUSY); }
+    if (length>65535UL || !uc3b_spi_dma_buffer_valid(buffer,length)) {
+        return spi_fail(UC3B_SPI_ARGUMENT);
+    }
+    cycles=((uint64_t)cpu*8*(spi_dma_hw_remaining()+length)+actual_hz-1)/actual_hz+cpu/10;
+    if (cycles>0x7fffffffUL) { return spi_fail(UC3B_SPI_ARGUMENT); }
+    dma_started=spi_hw_count(); dma_deadline=(uint32_t)cycles;
+    dma_queued_ticket=++dma_submitted; dma_queued=true;
+    spi_dma_hw_queue(buffer,(uint16_t)length);
+    return true;
+}
+uint32_t uc3b_spi_dma_released_buffers(void)
+{
+    (void)uc3b_spi_dma_busy();
+    return dma_released;
 }
 bool uc3b_spi_dma_wait(uint32_t timeout_ms)
 {

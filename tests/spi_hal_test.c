@@ -19,6 +19,8 @@ static uint8_t raw_tx, raw_rx;
 static bool dma_available = true, dma_enabled, dma_fault, dma_stuck;
 static bool dma_finishes_on_counter_read;
 static uint32_t dma_count;
+static uint32_t dma_reload_count;
+static const void *dma_reload_source;
 static unsigned int dma_pid;
 static const void *dma_source;
 static void spi_dma_hw_clock_enable(void) { }
@@ -32,11 +34,15 @@ static uint32_t spi_dma_hw_remaining(void) {
     }
     return dma_count;
 }
+static uint32_t spi_dma_hw_reload_remaining(void) { return dma_reload_count; }
+static void spi_dma_hw_queue(const void *p,uint16_t n) {
+    assert(!dma_reload_count); dma_reload_source=p; dma_reload_count=n;
+}
 static bool spi_dma_hw_error(void) { return dma_fault; }
 static void spi_dma_hw_disable(void) { if (!dma_stuck) { dma_enabled=false; } }
 static bool spi_dma_hw_enabled(void) { return dma_enabled; }
 static uint32_t spi_dma_hw_diagnostic(void) { return dma_enabled?1UL:0; }
-static void spi_dma_hw_release(void) { dma_count=0; dma_fault=false; }
+static void spi_dma_hw_release(void) { dma_count=dma_reload_count=0; dma_fault=false; }
 static void spi_dma_hw_unreserve(void) { dma_pid=0; }
 uint32_t uc3b_clock_get_cpu_hz(void) { return mock_cpu; }
 uint32_t uc3b_clock_get_pba_hz(void) { return mock_pba; }
@@ -219,6 +225,38 @@ int main(void)
     uc3b_spi_dma_end(); assert(!dma_owned && !dma_pid && uc3b_spi_transfer(0,&rx));
     assert(uc3b_spi_dma_begin() && uc3b_spi_dma_transfer((void*)4,16));
     uc3b_spi_end(); assert(!dma_running && !dma_owned && !uc3b_spi_active());
+    assert(uc3b_spi_begin() && uc3b_spi_dma_begin());
+    assert(uc3b_spi_dma_released_buffers()==0);
+    assert(uc3b_spi_dma_transfer((void*)4,512) && dma_active_ticket==1);
+    assert(uc3b_spi_dma_queue((void*)1024,512) && dma_reload_source==(void*)1024);
+    assert(!uc3b_spi_dma_queue((void*)2048,512) && dma_reload_count==512);
+    uc3b_spi_clear_error();
+    assert(uc3b_spi_dma_released_buffers()==0);
+    /* Hardware reloads MAR/TCR and clears MARR/TCRR, without a software stop. */
+    dma_source=dma_reload_source;dma_count=dma_reload_count;dma_reload_count=0;
+    assert(uc3b_spi_dma_released_buffers()==1 && dma_running && dma_enabled);
+    assert(uc3b_spi_dma_queue((void*)4,512));
+    dma_count=0; /* Queued source still pending: don't release ticket 3. */
+    assert(uc3b_spi_dma_released_buffers()==1);
+    dma_source=dma_reload_source;dma_count=dma_reload_count;dma_reload_count=0;
+    assert(uc3b_spi_dma_released_buffers()==2);
+    dma_count=0;mock_status &= ~SPI_HW_EMPTY;
+    assert(uc3b_spi_dma_released_buffers()==3 && uc3b_spi_dma_busy());
+    mock_status |= SPI_HW_EMPTY;assert(uc3b_spi_dma_wait(100));
+    assert(uc3b_spi_dma_queue((void*)4,512) && dma_active_ticket==4); /* Idle restart. */
+    assert(!uc3b_spi_dma_queue(0,512));uc3b_spi_clear_error();
+    assert(uc3b_spi_dma_queue((void*)1024,512));
+    dma_fault=true;assert(!uc3b_spi_dma_busy() && uc3b_spi_dma_released_buffers()==5);
+    assert(uc3b_spi_begin() && uc3b_spi_dma_begin());
+    assert(uc3b_spi_dma_released_buffers()==0);
+    dma_submitted=dma_released=UINT32_MAX-1;
+    assert(uc3b_spi_dma_transfer((void*)4,512) && dma_active_ticket==UINT32_MAX);
+    assert(uc3b_spi_dma_queue((void*)1024,512) && dma_queued_ticket==0);
+    dma_count=dma_reload_count;dma_reload_count=0;
+    assert(uc3b_spi_dma_released_buffers()==UINT32_MAX);
+    dma_count=0;assert(uc3b_spi_dma_wait(100) && uc3b_spi_dma_released_buffers()==0);
+    uc3b_spi_end();
+    puts("PASS: PDCA reload chaining, queued ownership, idle restart, source release before shifter completion and abort release");
     puts("PASS: PDCA byte lengths, memory bounds, ownership, modes, shifter completion, abort and frozen/wrapped deadlines");
     puts("PASS: SPI modes/dividers, all-byte bit reversal, timeout/wrap/frozen counter, errors, context and recovery (mock MMIO)");
     return 0;

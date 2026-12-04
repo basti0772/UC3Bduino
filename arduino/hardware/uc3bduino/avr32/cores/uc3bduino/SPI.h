@@ -12,6 +12,7 @@
 #define SPI_MODE1 0x04
 #define SPI_MODE2 0x08
 #define SPI_MODE3 0x0c
+#define SPI_HAS_DMA_RELOAD 1
 
 /* Settings are usable as local or global objects. */
 class SPISettings {
@@ -43,6 +44,8 @@ public:
      * Caller owns CS; waitDMA() includes the SPI shift register. */
     bool beginDMA();
     bool transferDMA(const void *buffer, size_t length);
+    bool queueDMA(const void *buffer, size_t length);
+    uint32_t dmaReleasedBuffers();
     bool isDMABusy();
     bool waitDMA(uint32_t timeoutMs);
     void endDMA();

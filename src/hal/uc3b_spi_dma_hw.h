@@ -52,6 +52,14 @@ static inline void spi_dma_hw_start(const void *buffer, uint16_t length) {
     AVR32_PDCA.channel[0].cr = AVR32_PDCA_CR_TEN_MASK;
 }
 static inline uint32_t spi_dma_hw_remaining(void) { return AVR32_PDCA.channel[0].tcr; }
+static inline uint32_t spi_dma_hw_reload_remaining(void) { return AVR32_PDCA.channel[0].tcrr; }
+static inline void spi_dma_hw_queue(const void *buffer, uint16_t length) {
+    AVR32_PDCA.channel[0].marr = (uint32_t)(uintptr_t)buffer;
+    __asm__ __volatile__("sync 0" ::: "memory");
+    /* With TCR==0 this reloads immediately; otherwise at the next boundary. */
+    AVR32_PDCA.channel[0].tcrr = length;
+    __asm__ __volatile__("sync 0" ::: "memory");
+}
 static inline bool spi_dma_hw_error(void) { return (AVR32_PDCA.channel[0].isr & AVR32_PDCA_ISR_TERR_MASK) != 0; }
 static inline void spi_dma_hw_disable(void) {
     AVR32_PDCA.channel[0].cr = AVR32_PDCA_CR_TDIS_MASK;
