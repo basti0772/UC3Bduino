@@ -148,17 +148,24 @@ class Fixture {
     [void](Run-Script 'scripts/install.ps1' @('-SketchbookPath',$defaultBook))
     $defaultPlatform = Join-Path $defaultBook 'hardware/uc3bduino/avr32'
     $boardProps = Read-Uc3Properties (Join-Path $defaultPlatform 'boards.local.txt')
-    Assert ($boardProps['uc3b0256.build.f_cpu'] -eq '12000000L' -and $boardProps['uc3b0256.build.extra_flags'] -match 'UC3B_OSC0_HZ=12000000UL' -and $boardProps['uc3b0256.build.extra_flags'] -match 'UC3B_OSC0_CRYSTAL=1') 'reference board defaults to 12 MHz crystal'
+    Assert ($boardProps['uc3b0256.build.f_cpu'] -eq '12000000L' -and $boardProps['uc3b0256.build.extra_flags'].Contains('UC3B_OSC0_HZ={build.f_cpu}') -and $boardProps['uc3b0256.build.extra_flags'] -match 'UC3B_OSC0_CRYSTAL=1') 'reference board defaults to 12 MHz crystal'
+    $menu = Read-Uc3Properties (Join-Path $defaultPlatform 'boards.txt')
+    foreach ($mhz in 12,16) {
+        Assert ($menu["uc3b0256.menu.osc0.${mhz}MHz.build.f_cpu"] -eq "${mhz}000000L") "selectable $mhz MHz"
+    }
+    Assert (Test-Path (Join-Path $defaultPlatform 'cores/uc3bduino/hal/uc3b_spi_dma_hw.h')) 'PDCA hardware header installed'
     Assert ($boardProps['uc3b0256.build.extra_flags'] -notmatch 'USB_AUTO_UPLOAD|FACTORY_DFU_GP31') 'auto-upload backend is off by default'
     $autoBook = Join-Path $work 'auto-upload opt-in'
     $autoArgs = @('-SketchbookPath',$autoBook,'-EnableLegacyAutoUpload','-UsbVendorId','65535','-UsbProductId','65534','-LegacyDevice','AT32UC3B0256')
     [void](Run-Script 'scripts/install.ps1' $autoArgs)
     $autoPlatform = Join-Path $autoBook 'hardware/uc3bduino/avr32'
     $autoProps = Read-Uc3Properties (Join-Path $autoPlatform 'boards.local.txt')
-    Assert ($autoProps['uc3b0256.build.extra_flags'] -match 'USB_AUTO_UPLOAD=1' -and $autoProps['uc3b0256.build.extra_flags'] -match 'FACTORY_DFU_GP31=1') 'explicit option enables portable touch and legacy backend together'
+    $touchFlags = $autoProps['uc3b0256.menu.osc0.12MHz.build.extra_flags']
+    Assert ($touchFlags -match 'USB_AUTO_UPLOAD=1' -and $touchFlags -match 'FACTORY_DFU_GP31=1' -and $autoProps['uc3b0256.build.extra_flags'] -notmatch 'USB_AUTO_UPLOAD|FACTORY_DFU_GP31') 'legacy opt-in is limited to 12 MHz'
     Assert (Test-Path -LiteralPath (Join-Path $autoPlatform 'tools/AutoUpload.ps1')) 'installed platform includes auto uploader'
     $autoLocal = Read-Uc3Properties (Join-Path $autoPlatform 'platform.local.txt')
-    Assert ($autoLocal['tools.uc3bdfu.upload.pattern'].Contains('tools/AutoUpload.ps1') -and $autoLocal['tools.uc3bdfu.upload.pattern'].Contains('-Port "{serial.port}"') -and $autoProps['uc3b0256.upload.use_1200bps_touch'] -eq 'false') 'opt-in Arduino recipe delegates touch once to AutoUpload'
+    $recipe = $autoLocal['tools.uc3bauto.upload.pattern']
+    Assert ($autoProps['uc3b0256.menu.osc0.12MHz.upload.tool.default'] -eq 'uc3bauto' -and $recipe.Contains('tools/AutoUpload.ps1') -and $recipe.Contains('-Port "{serial.port}"') -and $autoProps['uc3b0256.upload.use_1200bps_touch'] -eq 'false') 'opt-in Arduino recipe delegates touch once to AutoUpload'
     Assert (-not $props.ContainsKey('tools.uc3bdfu.upload.pattern')) 'default install retains manual DFU recipe'
     Reject { Run-Script 'scripts/install.ps1' @('-SketchbookPath',$invalidBook,'-EnableLegacyAutoUpload') } 'Legacy auto-upload requires' 'auto-upload rejects missing USB identity and device confirmation'
     Reject { Run-Script 'scripts/install.ps1' @('-SketchbookPath',$invalidBook,'-EnableLegacyAutoUpload','-UsbVendorId','65535','-UsbProductId','65534','-LegacyDevice','AT32UC3B0256','-Osc0Hz','16000000','-Osc0Mode','Crystal') } 'Legacy auto-upload requires' 'auto-upload rejects untested 16 MHz profile'
@@ -166,6 +173,11 @@ class Fixture {
     $rcBook = Join-Path $work 'explicit internal RC'
     [void](Run-Script 'scripts/install.ps1' @('-SketchbookPath',$rcBook,'-InternalRc'))
     $rcProps = Read-Uc3Properties (Join-Path $rcBook 'hardware/uc3bduino/avr32/boards.local.txt')
+    Assert (-not (Select-String -Path (Join-Path $rcBook 'hardware/uc3bduino/avr32/boards.txt') -Pattern 'menu.osc0')) 'fixed RC profile has no crystal menu'
+    $book16 = Join-Path $work 'explicit 16 MHz crystal'
+    [void](Run-Script 'scripts/install.ps1' @('-SketchbookPath',$book16,'-Osc0Hz','16000000','-Osc0Mode','Crystal'))
+    $options = @(Select-String -Path (Join-Path $book16 'hardware/uc3bduino/avr32/boards.txt') -Pattern '^uc3b0256\.menu\.osc0\.\d+MHz=')
+    Assert ($options.Count -eq 2 -and $options[0].Line.Contains('16MHz=')) 'explicit 16 MHz install preserves default and both choices'
     Assert ($rcProps['uc3b0256.build.f_cpu'] -eq '115200L' -and $rcProps['uc3b0256.build.extra_flags'] -match 'UC3B_CLOCK_SOURCE=1' -and $rcProps['uc3b0256.build.extra_flags'] -notmatch 'UC3B_OSC0_HZ') 'explicit RC overrides board clock and F_CPU coherently'
     Reject { Run-Script 'scripts/install.ps1' @('-SketchbookPath',$invalidBook,'-InternalRc','-UsbVendorId','1','-UsbProductId','1') } 'USB CDC requires' 'reject USB identity with internal RC'
     Reject { Run-Script 'scripts/install.ps1' @('-SketchbookPath',$invalidBook,'-SerialRoute','U1A','-GpioPort','B','-GpioPin','0') } 'onboard LED pad PA23' 'reject UART conflict with fixed LED even when D0 moves'

@@ -108,6 +108,18 @@ int main(void)
     assert(epoch_us == 4999 && epoch_ms == 4);
     assert(uc3b_system_timer_micros() == 5137);
 
+    for (fake_pba = 12000000; fake_pba <= 16000000; fake_pba += 4000000) {
+        period_ticks = 0;
+        fake_gm = 1;
+        assert(uc3b_system_timer_init() && configured_ticks == fake_pba / 800);
+        epoch_ms = epoch_us = 0;
+        for (i = 0; i < configured_ticks; ++i) {
+            reset_sample(i);
+            assert(uc3b_system_timer_micros() == (uint64_t)i * 8000000 / fake_pba);
+            assert(uc3b_system_timer_millis() == (uint64_t)i * 8000 / fake_pba);
+        }
+    }
+
     /* Future valid clocks: exhaustive CV coverage at the largest supported RC. */
     period_ticks = 65535;
     epoch_ms = 0; epoch_us = 0;

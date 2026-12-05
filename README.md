@@ -10,6 +10,12 @@ TFT_eSPI/PDCA port and its measured results are in [SPI DMA](docs/SPI_DMA.md).
 Wire provides a GPIO software master; external I²C communication is untested.
 Preserve the factory DFU bootloader.
 
+In this development version select **Werkzeuge → Quarzfrequenz** in Arduino
+IDE 2.x. **12 MHz (Standard)** preserves the existing FQBN. For a 16 MHz
+crystal use **16 MHz** or `uc3bduino:avr32:uc3b0256:osc0=16MHz` in Arduino CLI.
+Match the fitted crystal before uploading. See [clock configuration and the
+16 MHz hardware test plan](docs/CLOCK.md) for validation status.
+
 ## Install the release candidate
 
 Follow the [Windows Boards Manager guide](docs/INSTALL_ARDUINO_WINDOWS.md).

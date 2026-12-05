@@ -42,6 +42,15 @@ static volatile struct {
 
 int main(void)
 {
+#if UC3B_CLOCK_SOURCE == UC3B_CLOCK_SOURCE_OSC0
+    pm_fixture.poscsr = AVR32_PM_POSCSR_CKRDY_MASK | AVR32_PM_POSCSR_MSKRDY_MASK
+        | AVR32_PM_POSCSR_OSC0RDY_MASK;
+    uc3b_clock_init();
+    assert(pm_fixture.mcctrl == 5 && pm_fixture.cksel == 0);
+    assert((pm_fixture.oscctrl0 & 7) == AVR32_PM_OSCCTRL0_MODE_CRYSTAL_G3);
+    assert(uc3b_clock_get_cpu_hz() == UC3B_OSC0_HZ);
+    assert(uc3b_clock_get_hsb_hz() == UC3B_OSC0_HZ);
+#endif
     pm_fixture.mcctrl = 5; pm_fixture.cksel = 0x1234;
     pm_fixture.pll[0] = 0x55667788; pm_fixture.gcctrl[2] = 0x11223344;
     pm_fixture.poscsr = AVR32_PM_POSCSR_OSC0RDY_MASK | AVR32_PM_POSCSR_LOCK1_MASK;

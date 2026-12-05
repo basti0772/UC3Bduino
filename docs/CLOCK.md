@@ -1,16 +1,67 @@
 # System clock
 
-The default remains the AT32UC3B0256 internal slow RC oscillator (RCSYS).
-Stage 4 adds opt-in OSC0 to supply useful UART baud rates. Board oscillator
-population is unknown; external clock settings must be explicitly supplied.
+## Arduino crystal selection
+
+Install this development core and restart Arduino IDE 2.x. Select
+**UC3Bduino AT32UC3B0256 → Werkzeuge → Quarzfrequenz** and match the
+fitted crystal. **12 MHz (Standard)** is the default. **16 MHz** selects
+the same clock tree with a different reference. In Arduino CLI use
+
+```sh
+arduino-cli compile -b uc3bduino:avr32:uc3b0256 examples/Blink
+arduino-cli compile -b uc3bduino:avr32:uc3b0256:osc0=16MHz examples/Blink
+```
+
+Use the same FQBN for upload. Explicit `osc0=12MHz` also works.
+Both `F_CPU` and `UC3B_OSC0_HZ` come from `build.f_cpu`. Reinstall older
+sketchbook profiles to regenerate their fixed clock flags. An explicit
+16 MHz crystal installation keeps 16 MHz as its first option. Internal RC,
+external clock inputs and other crystal frequencies keep their fixed profiles.
+Legacy GP31 automatic upload remains opt-in at 12 MHz. Use manual DFU at
+16 MHz. USB CDC requires configured USB IDs at either frequency.
+
+| Nominal setting | 12 MHz | 16 MHz |
+| --- | ---: | ---: |
+| OSC0 crystal gain / MODE (§9.6.5) | G3 / 7 | G3 / 7 |
+| TC ticks per 10 ms (PBA / 8) | 15000 | 20000 |
+| SPI SCK for 8 MHz requested (SCBR = 2) | 6 MHz | 8 MHz |
+| UART CD / FP for 115200 baud | 13 / 0 | 17 / 3 |
+| ADC PRESCAL / ADC clock | 2 / 2 MHz | 3 / 2 MHz |
+| PLL1 MUL / GCLK3 USB clock | 3 / 48 MHz | 2 / 48 MHz |
+
+`millis()` and `micros()` interpolate TC counts. Both delay functions wait
+on that timebase. SPI rounds the divider up with a minimum of 2. PDCA uses
+the same SPI clock and derives deadlines from CPU and actual SCK. The ADC
+clock stays below the driver's 2.5 MHz ceiling. [USB](USB_CDC.md) configures
+PLL1 and GCLK3 before enabling the controller.
+
+## 16 MHz validation and hardware plan
+
+Both menu settings passed AVR32-GCC builds and firmware layout checks,
+including ILI9341Test and the TFT_eSPI DMA benchmark. The external
+Plasma_DMA sketch explicitly requires 12 MHz. A test copy also built at
+16 MHz after allowing both frequencies in its F_CPU guard and retaining
+the route 0 check. The display library needs no changes.
+
+An earlier 16 MHz build with explicit clock flags passed DFU readback,
+CDC enumeration and 100 SCPI identification queries on an AT32UC3B0256.
+Validation of the menu builds and the other peripherals is software-only.
+No display was connected. To validate a fitted 16 MHz board:
+
+1. Select 16 MHz, compile Blink and upload via factory DFU with readback.
+2. Measure several LED cycles. Expect 500 ms on and 500 ms off.
+3. Upload USBSerialBlink with authorized USB IDs and check CDC enumeration.
+4. Upload USBSerialEcho, open the port with DTR and compare sent and received bytes.
+5. Connect the [ILI9341](ILI9341.md), run ILI9341Test and check the test pattern.
+   Check SCK and the DMA benchmark if available.
 
 ## Configuration and contract
 
 `src/hal/uc3b_clock.h` defaults `UC3B_CLOCK_SOURCE` to
 `UC3B_CLOCK_SOURCE_INTERNAL_RC` (1). Source `UC3B_CLOCK_SOURCE_OSC0` (2)
 requires `UC3B_OSC0_HZ` and `UC3B_OSC0_CRYSTAL` (0=external clock, 1=crystal).
-Other source values produce a compile-time error. There is no assumed crystal
-frequency and no PLL implementation.
+Other source values produce a compile-time error. The bare-metal HAL defaults
+to RCSYS when no clock profile is supplied.
 
 Call `uc3b_clock_init()` from `main`, after reset startup and before GPIO access.
 Interrupts must remain masked. This is a reset-time initialization API, not a
@@ -65,13 +116,13 @@ Crystal gain follows the datasheet MODE ranges: G0 below 0.9 MHz, G1 below
 3 MHz, G2 below 8 MHz, G3 from 8 MHz. Boundary frequencies select the higher
 gain. External-clock mode is MODE=0. The supported 16 MHz ceiling is below
 the zero-wait-state flash frequency limit; no flash wait states are changed.
-No PLL, OSC1 or OSC32K configuration is added.
+The CPU clock uses neither PLL. OSC1 and OSC32K remain untouched.
 
 OSC0 controls PA18/XIN0 directly through PM, and PA19/XOUT0 in crystal mode;
 these are not GPIO A/B/C selections. Serial U0A conflicts with PA18 in either
 mode and is rejected. D0 cannot overlap the oscillator pads. Crystal loading,
 external-clock voltage/duty cycle and board circuitry remain TODO / VERIFY.
-The 12 MHz crystal in [SERIAL](SERIAL.md) is an explicit compile fixture only.
+See [Serial](SERIAL.md) for the baud-rate calculation.
 
 ## Verified hardware references
 
@@ -105,7 +156,7 @@ not AVR32 memory RMW instructions. GPIO uses atomic aliases separately.
   Rev B must not run from a divided slow clock. This configuration is undivided;
   switching from an arbitrary loader state is unsupported.
 - OSC0 needs physical frequency/startup verification and revision-specific
-  errata review. Future PLL support also requires lock sequencing, frequency
+  errata review. Future CPU PLL support also requires lock sequencing, frequency
   limits and flash wait states checked together. OSC1 and the 32 kHz oscillator are not direct MCSEL
   choices; their existence does not establish board wiring.
 - Stage 3 derives its [timer timebase](TIMING.md) from the PBA getter. It does

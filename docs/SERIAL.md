@@ -48,8 +48,8 @@ the installer refuses to overwrite an existing one.
 ## Clock and baud calculation
 
 USART uses its PBA module clock (`MR.USCLKS=0`), asynchronous normal mode,
-8 data bits, no parity, one stop bit. `MR.OVER=1` selects 8x oversampling;
-`BRGR.FP=0` leaves the fractional divider disabled. The 16-bit CD field is:
+8 data bits, no parity, one stop bit. `MR.OVER=1` selects 8x oversampling.
+The driver first tries the existing integer setting with `BRGR.FP=0`.
 
 ```text
 CD = round(PBA_Hz / (8 * requested_baud))
@@ -62,8 +62,10 @@ integer arithmetic. It rejects zero baud, baud above PBA/8, CD outside 1..65535,
 PBA outside 1..60 MHz, or nominal absolute error above **2%**. It does not
 silently claim that an unsupported rate was configured. The 60 MHz arithmetic
 bound is the MCU ceiling, not a new clock mode; this core enables OSC0 only up
-to 16 MHz. No hardcoded baud table, fractional synthesis or software divider is
-used. Clock tolerance adds to the nominal divisor error.
+to 16 MHz. If the integer setting fails on OSC0, the driver rounds
+`PBA_Hz / requested_baud` to whole PBA ticks and splits that count into
+`8 * CD + FP` (AT32UC3B datasheet 32059L §21.6.2.3). The same range and
+error checks apply. Clock tolerance adds to the nominal divisor error.
 
 At **12,000,000 Hz nominal PBA** (the compile fixture):
 
@@ -79,10 +81,9 @@ These are calculated ratios, not measured or exact decimal values. The baud
 test uses rational arithmetic for the error bound. At nominal RCSYS the maximum
 hardware rate is only 14400 baud; all five requested rates above are rejected
 by this implementation (9600 would round to CD=2, 7200 baud, a -25% error).
-Use an identified stable source for PC serial testing. Other OSC0 frequencies
-can reject particular rates; for example, integer division at 16 MHz rejects
-115200 (+2.124% at CD=17). This minimal driver does not promise every rate at
-every supported source frequency.
+At 16 MHz and 115200 baud, CD=17 alone would exceed 2% error.
+CD=17 and FP=3 give 16000000 / 139 ≈ 115108 baud (−0.080%).
+Use an identified stable source for PC serial testing.
 
 ## Arduino API
 

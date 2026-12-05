@@ -160,12 +160,16 @@ int main(void)
                 assert(uc3b_spi_configure(requests[r], false, 0));
                 assert((mock_csr >> 8) == divider);
                 assert(uc3b_spi_clock_hz() == mock_pba/divider && uc3b_spi_clock_hz() <= requests[r]);
+                assert(uc3b_spi_transfer(0x55, &rx) && raw_tx == 0x55 && rx == 0x47);
             }
         }
     }
     uc3b_spi_end(); before = resets; uc3b_spi_end();
     assert(!uc3b_spi_active() && resets == before);
-    mock_cpu=mock_pba=12000000;
+#ifndef TEST_DMA_HZ
+#define TEST_DMA_HZ 12000000
+#endif
+    mock_cpu=mock_pba=TEST_DMA_HZ;
     assert(uc3b_spi_begin());
     dma_available=false;
     assert(!uc3b_spi_dma_begin() && uc3b_spi_error()==UC3B_SPI_BUSY);
