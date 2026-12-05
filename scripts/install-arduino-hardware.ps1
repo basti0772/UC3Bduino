@@ -112,6 +112,7 @@ try {
         @{ Source = 'src/hal/uc3b_spi.c'; Target = 'cores/uc3bduino/hal/uc3b_spi.c' },
         @{ Source = 'src/hal/uc3b_spi.h'; Target = 'cores/uc3bduino/hal/uc3b_spi.h' },
         @{ Source = 'src/hal/uc3b_spi_hw.h'; Target = 'cores/uc3bduino/hal/uc3b_spi_hw.h' },
+        @{ Source = 'src/hal/uc3b_spi_dma_hw.h'; Target = 'cores/uc3bduino/hal/uc3b_spi_dma_hw.h' },
         @{ Source = 'tools/AutoUpload.ps1'; Target = 'tools/AutoUpload.ps1' },
         @{ Source = 'tools/auto-upload-common.ps1'; Target = 'tools/auto-upload-common.ps1' },
         @{ Source = 'src/hal/uc3b_bootloader.c'; Target = 'cores/uc3bduino/hal/uc3b_bootloader.c' },
@@ -182,6 +183,21 @@ try {
         New-Item -ItemType Directory -Path $destination -Force | Out-Null
         Get-ChildItem -LiteralPath $template | ForEach-Object {
             Copy-Item -LiteralPath $_.FullName -Destination $destination -Recurse
+            if ($_.Name -eq 'boards.txt' -and
+                (-not $hasOsc -or $Osc0Mode -ne 'Crystal' -or $Osc0Hz -ne 12000000)) {
+                $target = Join-Path $destination 'boards.txt'
+                # Arduino applies the first menu option even without an FQBN
+                # suffix. Preserve explicit installer defaults and fixed clocks.
+                $lines = [IO.File]::ReadAllLines($target)
+                if ($hasOsc -and $Osc0Mode -eq 'Crystal' -and $Osc0Hz -eq 16000000) {
+                    $first = 'uc3b0256.menu.osc0.12MHz*'
+                    $lines = @($lines -notlike $first) + @($lines -like $first)
+                    $lines = $lines -replace '=12 MHz \(Standard\)$','=12 MHz' -replace '=16 MHz$','=16 MHz (Standard)'
+                } else {
+                    $lines = $lines -notmatch '^(uc3b0256\.)?menu\.osc0[.=]'
+                }
+                [IO.File]::WriteAllLines($target, [string[]]$lines)
+            }
         }
         $manifest = @()
         foreach ($entry in $shared) {
@@ -196,7 +212,8 @@ try {
         $localConfig += "tools.uc3bdfu.path=$($dfuTool.Replace('\','/'))`ntools.uc3bdfu.legacy_device=$LegacyDevice`n"
         if ($EnableLegacyAutoUpload) {
             # Let this script own the touch; Arduino must not perform a second one.
-            $localConfig += 'tools.uc3bdfu.upload.pattern=powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{runtime.platform.path}/tools/AutoUpload.ps1" -Port "{serial.port}" -Firmware "{build.path}/{build.project_name}.hex" -ToolPath "{tools.uc3bdfu.path}" -LegacyDevice "{tools.uc3bdfu.legacy_device}"' + "`n"
+            $localConfig += "tools.uc3bauto.upload.params.verbose=`ntools.uc3bauto.upload.params.quiet=`n"
+            $localConfig += 'tools.uc3bauto.upload.pattern=powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{runtime.platform.path}/tools/AutoUpload.ps1" -Port "{serial.port}" -Firmware "{build.path}/{build.project_name}.hex" -ToolPath "{tools.uc3bdfu.path}" -LegacyDevice "{tools.uc3bdfu.legacy_device}"' + "`n"
         }
         [IO.File]::WriteAllText((Join-Path $destination 'platform.local.txt'), $localConfig, $utf8)
         $buildFlags = "-DSERIAL_RX_BUFFER_SIZE=$SerialRxBufferSize"
@@ -205,19 +222,21 @@ try {
             $buildFlags += " -DUC3BDUINO_USB_VENDOR_ID=$UsbVendorId -DUC3BDUINO_USB_PRODUCT_ID=$UsbProductId"
         }
         if ($EnableLegacyAutoUpload) {
-            $buildFlags += ' -DUC3BDUINO_USB_AUTO_UPLOAD=1 -DUC3BDUINO_FACTORY_DFU_GP31=1'
             Write-Warning 'Legacy auto-upload enabled: a 1200-baud DTR close changes nonvolatile GP31 before watchdog reset. Factory DFU 1.0.2 must be verified. See docs/AUTO_UPLOAD.md.'
         }
         $boardConfig = "# Generated explicit board options. Verify hardware before flashing.`n"
         if ($hasOsc) {
             $crystal = if ($Osc0Mode -eq 'Crystal') { 1 } else { 0 }
-            $buildFlags += " -DUC3B_CLOCK_SOURCE=2 -DUC3B_OSC0_HZ=$($Osc0Hz)UL -DUC3B_OSC0_CRYSTAL=$crystal"
+            $buildFlags += " -DUC3B_CLOCK_SOURCE=2 -DUC3B_OSC0_HZ={build.f_cpu} -DUC3B_OSC0_CRYSTAL=$crystal"
             $boardConfig += "uc3b0256.build.f_cpu=$($Osc0Hz)L`n"
         } else {
             $boardConfig += "uc3b0256.build.f_cpu=115200L`n"
         }
         $boardConfig += "uc3b0256.build.extra_flags=$buildFlags`n"
         if ($EnableLegacyAutoUpload) {
+            # Keep the nonvolatile GP31 opt-in scoped to the validated profile.
+            $boardConfig += "uc3b0256.menu.osc0.12MHz.build.extra_flags=$buildFlags -DUC3BDUINO_USB_AUTO_UPLOAD=1 -DUC3BDUINO_FACTORY_DFU_GP31=1`n"
+            $boardConfig += "uc3b0256.menu.osc0.12MHz.upload.tool.default=uc3bauto`n"
             $boardConfig += "uc3b0256.upload.use_1200bps_touch=false`nuc3b0256.upload.wait_for_upload_port=false`n"
         }
         [IO.File]::WriteAllText((Join-Path $destination 'boards.local.txt'), $boardConfig, $utf8)

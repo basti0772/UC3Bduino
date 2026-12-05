@@ -19,8 +19,10 @@ uint32_t uc3b_clock_get_pba_hz(void) { return fake_pba; }
 static uint32_t uart_hw_irq_save(void) { uint32_t old = gm; gm = 1; return old; }
 static void uart_hw_irq_restore(uint32_t old) { gm = old; }
 static bool uart_hw_route_valid(uint8_t route) { return route < 6; }
-static void uart_hw_configure(uint8_t route, uint32_t cd)
+static uint32_t configured_fp;
+static void uart_hw_configure(uint8_t route, uint32_t cd, uint32_t fp)
 {
+    configured_fp = fp;
     assert(gm && route < 6); configured_divider = cd; ++configured;
 }
 static void uart_hw_enable(void) { assert(gm); enabled = true; }
@@ -86,6 +88,7 @@ int main(void)
         }
     }
     assert(uc3b_uart_init(&config) && configured_divider == 13 && !gm && enabled);
+    assert(configured_fp == 0);
     assert(uc3b_uart_available() == 0);
     for (i = 0; i < SERIAL_RX_BUFFER_SIZE + 4; ++i) { receive((uint8_t)i, 0); }
     assert(uc3b_uart_available() == SERIAL_RX_BUFFER_SIZE - 1);
@@ -137,6 +140,17 @@ int main(void)
     assert(!uc3b_uart_init(&config) && !enabled && !uc3b_uart_active());
     config.route = UC3B_UART_U0C; config.baudrate = 0;
     assert(!uc3b_uart_init(&config));
+    fake_pba = 16000000;
+    for (i = 0; i < sizeof(rates)/sizeof(rates[0]); ++i) {
+        uint32_t target;
+        config.baudrate = rates[i];
+        assert(uc3b_uart_init(&config));
+        target = rates[i] * (8 * configured_divider + configured_fp);
+        assert(fake_pba >= target - target/50 && fake_pba <= target + target/50);
+    }
+    assert(configured_divider == 17 && configured_fp == 3);
+    config.baudrate = 1900000;
+    assert(!uc3b_uart_init(&config)); /* Even the fractional setting misses 2%. */
     puts("PASS: UART baud bounds/error, RX wrap/overflow/errors, TXEMPTY flush and lifecycle");
     return 0;
 }

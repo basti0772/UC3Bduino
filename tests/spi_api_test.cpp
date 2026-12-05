@@ -63,6 +63,10 @@ int main(void)
     assert(SPI.lastError() == UC3B_SPI_TIMEOUT); SPI.endTransaction();
     SPI.clearError(); fail_at = 0;
     assert(SPI.setLoopback(true) && loopback);
+    SPI.beginTransaction(SPISettings(8000000, MSBFIRST, SPI_MODE0));
+    assert(clock_hz == 8000000 && !order && mode == 0);
+    assert(SPI.transfer(0x55) == 0x47);
+    SPI.endTransaction();
     SPI.end(); assert(!SPI); SPI.begin(); assert(SPI); SPI.end();
     puts("PASS: SPI API defaults, settings, endian-independent word order, in-place buffers, invalid/nested transactions and partial failure");
     return 0;

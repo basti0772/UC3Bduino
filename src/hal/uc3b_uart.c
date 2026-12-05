@@ -28,15 +28,26 @@ bool uc3b_uart_baud_divider(uint32_t pba, uint32_t baud, uint32_t *divider)
 
 bool uc3b_uart_init(const Uc3bUartConfig *config)
 {
-    uint32_t cd, sr;
+    uint32_t cd, fp = 0, sr, pba = uc3b_clock_get_pba_hz();
     uc3b_uart_end();
-    if (!config || !uart_hw_route_valid(config->route)
-        || !uc3b_uart_baud_divider(uc3b_clock_get_pba_hz(), config->baudrate, &cd)) {
-        return false;
+    if (!config || !uart_hw_route_valid(config->route)) { return false; }
+    if (!uc3b_uart_baud_divider(pba, config->baudrate, &cd)) {
+        /* 32059L section 21.6.2.3: OVER=1 gives PBA/(8*CD+FP).
+         * Preserve accepted integer settings and the nominal RCSYS profile. */
+        uint32_t baud = config->baudrate, ticks, target, difference;
+        if (pba < 400000UL || pba > 60000000UL || !baud || baud > pba / 8) {
+            return false;
+        }
+        ticks = (pba + baud / 2) / baud;
+        cd = ticks / 8;
+        fp = ticks % 8;
+        target = ticks * baud;
+        difference = pba > target ? pba - target : target - pba;
+        if (cd > 65535 || difference > target / 50) { return false; }
     }
     sr = uart_hw_irq_save();
     rx_head = rx_tail = 0;
-    uart_hw_configure(config->route, cd);
+    uart_hw_configure(config->route, cd, fp);
     active = true;
     uart_hw_enable(); /* Clear I1M, but preserve caller's GM. */
     uart_hw_irq_restore(sr);

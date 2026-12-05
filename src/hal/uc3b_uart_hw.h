@@ -69,7 +69,7 @@ static inline void uart_hw_ack_barrier(void)
     __asm__ __volatile__("nop\n\tnop\n\tnop" : : : "memory");
 }
 
-static inline void uart_hw_configure(uint8_t route, uint32_t cd)
+static inline void uart_hw_configure(uint8_t route, uint32_t cd, uint32_t fp)
 {
     extern const char __uart_vector_offset[];
     volatile avr32_usart_t *regs;
@@ -85,7 +85,7 @@ static inline void uart_hw_configure(uint8_t route, uint32_t cd)
         | (AVR32_USART_MR_PAR_NONE << AVR32_USART_MR_PAR_OFFSET)
         | (AVR32_USART_MR_NBSTOP_1 << AVR32_USART_MR_NBSTOP_OFFSET)
         | AVR32_USART_MR_OVER_MASK;
-    regs->brgr = cd; /* FP=0, PBA / (8*CD). */
+    regs->brgr = cd | (fp << AVR32_USART_BRGR_FP_OFFSET);
     (void)uc3b_gpio_select_peripheral(uart_hw_pin(uart_route->rx), uart_route->function);
     (void)uc3b_gpio_select_peripheral(uart_hw_pin(uart_route->tx), uart_route->function);
     AVR32_INTC.ipr[uart_route->irq_group] = (uint32_t)__uart_vector_offset

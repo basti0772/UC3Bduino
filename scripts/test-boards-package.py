@@ -82,11 +82,17 @@ def validate(work, url):
     if "dfu-programmer 1.1.0" not in run([str(tool), "--version"], "dfu-version"):
         raise RuntimeError("Unexpected installed DFU version")
     for name in ("ArduinoMinimal", "Blink", "USBSerialBlink", "USBSerialEcho", "AnalogRead", "SPILoopback", "ILI9341Test"):
-        build = work / "build" / name
         sketch = installed / "libraries/UC3BduinoExamples/examples" / name
-        run(cli + ["compile", "--fqbn", FQBN, "--build-path", str(build), str(sketch)] + extra, name)
-        run([sys.executable, str(ROOT / "tests/verify_firmware.py"), str(build),
-             "--basename", name + ".ino"], name + "-layout")
+        for mhz, board in ((12, FQBN), (16, FQBN + ":osc0=16MHz")):
+            label = name if mhz == 12 else name + "-16MHz"
+            build = work / "build" / label
+            run(cli + ["compile", "--fqbn", board, "--build-path", str(build), str(sketch)] + extra, label)
+            flags = (build / "compile_commands.json").read_text(encoding="utf-8")
+            for macro in ("F_CPU", "UC3B_OSC0_HZ"):
+                if f"-D{macro}={mhz}000000L" not in flags:
+                    raise RuntimeError(f"{board}: incorrect {macro}")
+            run([sys.executable, str(ROOT / "tests/verify_firmware.py"), str(build),
+                 "--basename", name + ".ino"], label + "-layout")
     # Exercise the installed IDE upload recipe including its resolved tool path.
     # Invoke the installed entry point directly so no CLI override can drop CheckOnly.
     props = run(cli + ["compile", "--fqbn", FQBN + ":dfu=confirmed", "--show-properties=expanded",

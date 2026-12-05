@@ -1,5 +1,11 @@
 # UC3Bduino 0.9.0-rc2 unter Windows 11 x64
 
+Im neueren Entwicklungsstand bietet **Werkzeuge → Quarzfrequenz** die
+Auswahl **12 MHz (Standard)** oder **16 MHz**. Wähle den tatsächlich
+bestückten Quarz. Die [Taktkonfiguration](CLOCK.md) beschreibt die
+CLI-Optionen und den Hardwaretest. Die folgende Anleitung gilt für den
+älteren Release-Kandidaten.
+
 Diese Anleitung beschreibt die vorbereitete Version 0.9.0-rc2. Bis zur Veröffentlichung installiere den Entwicklungsstand gemäß [ILI9341](ILI9341.md). Der öffentliche Index liefert derzeit weiterhin 0.9.0-rc1.
 
 Der Boards Manager installiert die Plattform für den AT32UC3B0256 mit 12-MHz-Quarz. Der AVR32-Compiler wird separat installiert. Das einmalige Setup in Schritt 4 richtet auch dfu-programmer 1.1.0 ein.

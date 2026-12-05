@@ -19,7 +19,8 @@ TOOLS = {
     "scripts/preprocess-arduino.ps1",
 }
 DOCS = {"INSTALL_ARDUINO_WINDOWS", "THIRD_PARTY_NOTICES", "THIRD_PARTY", "DEVICE_HEADERS",
-        "DFU_UPLOAD", "USB_CDC", "TOOLCHAIN", "SPI", "WIRE", "BOARD_REFERENCE", "ILI9341"}
+        "DFU_UPLOAD", "USB_CDC", "TOOLCHAIN", "SPI", "WIRE", "BOARD_REFERENCE", "ILI9341",
+        "CLOCK", "SERIAL"}
 
 
 def destination(path):
