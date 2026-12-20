@@ -122,6 +122,15 @@ def validate(work, url):
             if expected not in props:
                 raise RuntimeError(f"Missing {expected} for {mhz} MHz")
         run(command, f"auto-compile-{mhz}")
+        # A sketch without SerialUSB calls must still accept the next upload.
+        build = work / "build" / f"empty-auto-{mhz}"
+        run(cli + ["compile", "--fqbn", FQBN + f":osc0={mhz}MHz", "--build-path", str(build),
+                   str(sketch.parent / "ArduinoMinimal")] + extra, f"empty-auto-{mhz}")
+        lines = (build / "ArduinoMinimal.ino.map").read_text(errors="replace").splitlines()
+        symbols = {line.split()[-1] for line in lines if line.lstrip().startswith("0x8000")}
+        for symbol in ("usb_cdc_begin", "usb_boot_touch_lines", "uc3b_bootloader_prepare"):
+            if symbol not in symbols:
+                raise RuntimeError(f"Empty sketch missing {symbol} at {mhz} MHz")
     run(setup, "restore-manual")
     props = run(command + ["--show-properties=expanded"], "manual-properties")
     if "tools/AutoUpload.ps1" in props or "-DUC3BDUINO_FACTORY_DFU_GP31" in props:

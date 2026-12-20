@@ -6,6 +6,10 @@ USBSerial SerialUSB; /* Print base is initialized by the core constructor table.
 static size_t usb_write_byte(uint8_t value) { return usb_cdc_write(value) ? 1 : 0; }
 void USBSerial::begin()
 {
+#if UC3BDUINO_USB_AUTO_UPLOAD
+    // A sketch calling begin() after core startup must not detach the device.
+    if (write_byte_ == usb_write_byte) { return; }
+#endif
     write_byte_ = usb_cdc_begin() ? usb_write_byte : 0;
 }
 void USBSerial::begin(unsigned long baud) { (void)baud; begin(); }

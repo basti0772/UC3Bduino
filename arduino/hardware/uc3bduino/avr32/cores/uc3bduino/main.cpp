@@ -17,6 +17,10 @@ extern "C" int main(void)
 {
     init();
     uc3b_run_constructors();
+#if UC3BDUINO_USB_AUTO_UPLOAD
+    // Keep the 1200-baud reset available even in sketches without USB calls.
+    SerialUSB.begin();
+#endif
     setup();
     for (;;) {
         loop();

@@ -1,6 +1,6 @@
 # UC3Bduino
 
-**UC3Bduino 0.10.0-rc2 for Arduino IDE 2.x on Windows x64.** Arduino-compatible core for
+**UC3Bduino 0.10.0-rc3 for Arduino IDE 2.x on Windows x64.** Arduino-compatible core for
 **AT32UC3B0256**. Stable FQBN: **`uc3bduino:avr32:uc3b0256`**.
 Physical DFU upload, red LED blinking, USB CDC enumeration and CDC transmission
 have passed on the AT32UC3B0256 / 12 MHz reference board. Repeated automatic

@@ -7,6 +7,11 @@ cold-reconnect descriptor error remains unresolved; see the evidence below.
 
 ## Selecting the clock
 
+With auto-upload enabled, the core starts SerialUSB before setup() even
+for an empty sketch. Repeated begin() calls keep the connection open.
+Calling SerialUSB.end() disables the upload port until the next begin()
+or reset. Manual DFU remains available for recovery.
+
 For factory DFU 1.0.2 on a confirmed AT32UC3B0256, enable
 `-EnableLegacyAutoUpload` with authorized USB IDs and `-LegacyDevice AT32UC3B0256`
 in the installer. Both crystal selections use the same protected uploader.
