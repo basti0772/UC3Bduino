@@ -11,6 +11,22 @@
         {
           "name": "UC3Bduino",
           "architecture": "avr32",
+          "version": "0.10.0-rc2",
+          "category": "Contributed",
+          "url": "https://raw.githubusercontent.com/basti0772/UC3Bduino/4546d2e49f5514a2cff538512c0cdaec2e209fd7/releases/uc3bduino-avr32-0.10.0-rc2.zip",
+          "archiveFileName": "uc3bduino-avr32-0.10.0-rc2.zip",
+          "size": "401635",
+          "checksum": "SHA-256:f44ee9ab38fbba34556b87427ff8b39665c6473c42b0711bdc7874391fbcba6b",
+          "boards": [
+            {
+              "name": "UC3Bduino AT32UC3B0256"
+            }
+          ],
+          "toolsDependencies": []
+        },
+        {
+          "name": "UC3Bduino",
+          "architecture": "avr32",
           "version": "0.10.0-rc1",
           "category": "Contributed",
           "url": "https://raw.githubusercontent.com/basti0772/UC3Bduino/edbe7b03fba09f9fbd512eb2cd568ba17ce449ea/releases/uc3bduino-avr32-0.10.0-rc1.zip",
