@@ -1,4 +1,4 @@
-# UC3Bduino 0.10.0-rc1 unter Windows 11 x64
+# UC3Bduino 0.10.0-rc2 unter Windows 11 x64
 
 Der Boardverwalter installiert die Plattform für den AT32UC3B0256 mit 12- oder 16-MHz-Quarz. Der AVR32-Compiler wird separat installiert. Das einmalige Setup in Schritt 4 richtet auch dfu-programmer 1.1.0 ein.
 
@@ -6,18 +6,18 @@ Der Boardverwalter installiert die Plattform für den AT32UC3B0256 mit 12- oder 
 
    `https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json`
 
-2. Suche im Boardverwalter nach **UC3Bduino**, wähle **0.10.0-rc1** und klicke auf **Installieren**. Wähle unter **Werkzeuge → Board → UC3Bduino** das Board **UC3Bduino AT32UC3B0256**. Der FQBN lautet `uc3bduino:avr32:uc3b0256`. Bei einer früheren Sketchbook-Installation verschiebe deren Verzeichnis `hardware/uc3bduino/avr32` zur Sicherung aus dem Sketchbook und starte die IDE neu. So verwendet die IDE den Boards-Manager-Core.
+2. Suche im Boardverwalter nach **UC3Bduino**, wähle **0.10.0-rc2** und klicke auf **Installieren**. Wähle unter **Werkzeuge → Board → UC3Bduino** das Board **UC3Bduino AT32UC3B0256**. Der FQBN lautet `uc3bduino:avr32:uc3b0256`. Bei einer früheren Sketchbook-Installation verschiebe deren Verzeichnis `hardware/uc3bduino/avr32` zur Sicherung aus dem Sketchbook und starte die IDE neu. So verwendet die IDE den Boards-Manager-Core.
 
 3. Installiere die vollständige **AVR32 GNU Toolchain für Windows** mit Geräteheadern und Binutils. Getestet ist AVR32 GCC/G++ 4.3.2 mit Binutils 2.19.20081016. Microchip führt den [Windows-Installer 2.4.2](https://ww1.microchip.com/downloads/archive/avr32-gnu-toolchain-2.4.2-setup.exe) im [Herstellerarchiv](https://www.microchip.com/en-us/tools-resources/archives/avr-sam-mcus). Die exakte Herkunft des hier geprüften Legacy-Installers ist offen. Daher wird die Toolchain extern bezogen. Für den RC ist die Prüfung der lokalen Installation unten maßgeblich.
 
 4. Schließe die IDE. Führe die folgenden Befehle in PowerShell aus. Bei abweichendem Arduino-Datenverzeichnis passe die erste Zeile an. Das Skript erkennt den Compiler über die Variable `AVR32_TOOLCHAIN_PATH`, den Suchpfad oder den Atmel-Standardordner. Bei eigener Installation übergib zusätzlich `-ToolchainPath` mit dem vollständigen Pfad zum installierten AVR32-Verzeichnis. Die Einrichtung prüft gcc/g++, ucr1 und die Binutils und speichert die ermittelten Pfade für diese Plattformversion. Für DFU erkennt es UC3B_DFU_TOOL_PATH oder den Suchpfad. Beim ersten Start ohne vorhandenes Werkzeug lädt es das unveränderte Windows-x64-Archiv von dfu-programmer 1.1.0 vom Hersteller, prüft Größe und SHA-256 und entpackt es unter %LOCALAPPDATA%/UC3Bduino/tools. Eine vorhandene Installation lässt sich mit -DfuToolPath auswählen.
 
    ```powershell
-   $platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.10.0-rc1'
+   $platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.10.0-rc2'
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$platform/tools/setup-boards-manager.ps1"
    ```
 
-5. Öffne die IDE erneut. Wähle unter **Werkzeuge → Quarzfrequenz** den bestückten Quarz, **12 MHz (Standard)** oder **16 MHz**. Für die Arduino CLI lautet der 16-MHz-FQBN `uc3bduino:avr32:uc3b0256:osc0=16MHz`. Der automatische Upload ist für 16 MHz deaktiviert. Verwende den DFU-Modus. Unter **Datei → Beispiele → UC3BduinoExamples → Blink** klicke auf **Überprüfen**. In der ausführlichen Compiler-Ausgabe muss der Plattformpfad auf `packages/uc3bduino/hardware/avr32/0.10.0-rc1` enden.
+5. Öffne die IDE erneut. Wähle unter **Werkzeuge → Quarzfrequenz** den bestückten Quarz, **12 MHz (Standard)** oder **16 MHz**. Für die Arduino CLI lautet der 16-MHz-FQBN `uc3bduino:avr32:uc3b0256:osc0=16MHz`. Für den ersten Upload verwende den DFU-Modus. Unter **Datei → Beispiele → UC3BduinoExamples → Blink** klicke auf **Überprüfen**. In der ausführlichen Compiler-Ausgabe muss der Plattformpfad auf `packages/uc3bduino/hardware/avr32/0.10.0-rc2` enden.
 
 6. Prüfe die Chipmarkierung **AT32UC3B0256**. Beim bestätigten Referenzboard mit älterer Factory-DFU-Signatur wähle **Werkzeuge → DFU target identification → Confirmed AT32UC3B0256 marking (legacy DFU)**. Bei abweichender oder unklarer Markierung bleibt die automatische Signaturprüfung aktiv.
 
@@ -34,3 +34,28 @@ Der Boardverwalter installiert die Plattform für den AT32UC3B0256 mit 12- oder 
    ```
 
 Der native USB-Takt entsteht aus dem gewählten Quarz über PLL1 und GCLK3. Ein DFU-Upload darf nur den Anwendungsbereich ab 0x80002000 programmieren. Bei Downloadfehlern prüfe die GitHub-Erreichbarkeit und vergleiche das heruntergeladene Archiv mit SHA256SUMS.txt im Release. Der Setup-Download enthält die benötigten DLLs und die Lizenzdateien.
+
+## Automatischer Upload bei 12 und 16 MHz
+
+Nur für bestätigte AT32UC3B0256 mit Factory DFU 1.0.2 und geeigneter Chiprevision
+(siehe [AUTO_UPLOAD](AUTO_UPLOAD.md)). Der 1200-Baud-Reset setzt GP31 dauerhaft
+bis zum erfolgreichen DFU-Start. Bei einem Abbruch das Board per DFU neu flashen.
+Verwende die in Schritt 9 festgelegten USB-IDs. Schließe die IDE und führe aus:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$platform/tools/setup-boards-manager.ps1" -UsbVendorId $vid -UsbProductId $pidValue -LegacyDevice AT32UC3B0256 -EnableLegacyAutoUpload
+```
+
+Ergänze bei Bedarf die Toolchain- und DFU-Pfade aus Schritt 4. Starte die IDE neu.
+Wähle die Quarzfrequenz und kompiliere AutoFlashTest mit **Sketch → Kompilierte Binärdatei exportieren**.
+Falls die bisherige Firmware keinen automatischen Upload unterstützt, aktiviere einmalig
+DFU wie in Schritt 7 und übertrage die exportierte HEX-Datei:
+
+```powershell
+$hex = Read-Host 'Vollständiger Pfad zur exportierten .ino.hex'
+$dfu = ((Get-Content "$platform/platform.local.txt" | Where-Object { $_ -like 'tools.uc3bdfu.path=*' }) -split '=',2)[1]
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$platform/tools/upload-dfu.ps1" -Firmware $hex -ToolPath $dfu -LegacyDevice AT32UC3B0256
+```
+
+Wähle danach den CDC-Port, schließe den seriellen Monitor und klicke auf **Hochladen**.
+Für manuellen Upload das Setup ohne `-EnableLegacyAutoUpload` wiederholen und die IDE neu starten.

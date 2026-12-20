@@ -1,6 +1,6 @@
-# UC3Bduino 0.10.0-rc1
+# UC3Bduino 0.10.0-rc2
 
-Select the fitted crystal in Tools → Quarzfrequenz. The default remains 12 MHz. For 16 MHz use `uc3bduino:avr32:uc3b0256:osc0=16MHz` and manual factory DFU. CPU and OSC0 settings now follow the same selection. UART uses fractional divisors when needed. The development build of USBSerialSCPI passed DFU readback and USB queries on a 16 MHz AT32UC3B0256.
+Select the fitted crystal in Tools → Quarzfrequenz. The default remains 12 MHz. For 16 MHz use `uc3bduino:avr32:uc3b0256:osc0=16MHz` and bootstrap via manual factory DFU. Optional automatic upload now supports both crystals with confirmed factory DFU 1.0.2. A 16 MHz USBSerialSCPI upload via the Arduino CLI passed automatic reset, readback and SCPI queries. CPU and OSC0 settings now follow the same selection. UART uses fractional divisors when needed. The development build of USBSerialSCPI passed DFU readback and USB queries on a 16 MHz AT32UC3B0256.
 
 ## Earlier display support
 

@@ -51,6 +51,8 @@ $identity = "UC3Bduino AutoFlash Test`r`nBuild: UNIQUE`r`nBoard: AT32UC3B0256`r`
 Assert (Test-AutoIdentity $identity 'UNIQUE') 'complete build/board/clock identity'
 Assert (-not (Test-AutoIdentity $identity 'OLD')) 'old firmware identity rejected'
 Assert (-not (Test-AutoIdentity ($identity.Replace('12 MHz','16 MHz')) 'UNIQUE')) 'wrong clock identity rejected'
+Assert (Test-AutoIdentity ($identity.Replace('12 MHz','16 MHz')) 'UNIQUE' 16) '16 MHz identity accepted when selected'
+Assert (-not (Test-AutoIdentity $identity 'UNIQUE' 16)) '16 MHz test rejects 12 MHz firmware'
 Assert (-not (Test-AutoIdentity ($identity.Replace('0256','0512')) 'UNIQUE')) 'wrong MCU identity rejected'
 
 function Get-AutoUsbSnapshot {

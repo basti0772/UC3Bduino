@@ -3,11 +3,16 @@
 [CmdletBinding()]
 param([string]$ToolchainPath, [string]$DfuToolPath,
       [string]$DfuInstallDirectory = (Join-Path $env:LOCALAPPDATA 'UC3Bduino/tools/dfu-programmer-1.1.0'), [ValidateRange(1,65535)][int]$UsbVendorId,
-      [ValidateRange(1,65535)][int]$UsbProductId)
+      [ValidateRange(1,65535)][int]$UsbProductId,
+      [ValidateSet('Unconfirmed','AT32UC3B0256')][string]$LegacyDevice = 'Unconfirmed',
+      [switch]$EnableLegacyAutoUpload)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'installation-common.ps1')
 if ($PSBoundParameters.ContainsKey('UsbVendorId') -ne $PSBoundParameters.ContainsKey('UsbProductId')) {
     throw 'Supply both authorized USB IDs together.'
+}
+if ($EnableLegacyAutoUpload -and ($LegacyDevice -ne 'AT32UC3B0256' -or -not $UsbVendorId)) {
+    throw 'Auto-upload requires both USB IDs and -LegacyDevice AT32UC3B0256 with verified factory DFU 1.0.2.'
 }
 if (-not $ToolchainPath -and -not $env:AVR32_TOOLCHAIN_PATH -and -not (Get-Command avr32-gcc.exe -ErrorAction SilentlyContinue)) {
     $candidate = Join-Path ${env:ProgramFiles(x86)} 'Atmel/AVR Tools/AVR32 Toolchain'
@@ -35,8 +40,14 @@ $dfu = Test-Uc3DfuTool $DfuToolPath
 $lines = @($marker, ('compiler.path=' + $compiler.Bin.Replace('\','/') + '/'))
 $lines += 'tools.uc3bdfu.path=' + $dfu.Replace('\','/')
 if ($PSBoundParameters.ContainsKey('UsbVendorId')) {
-    $lines += "build.usb_flags=-DUC3BDUINO_USB_VENDOR_ID=$UsbVendorId -DUC3BDUINO_USB_PRODUCT_ID=$UsbProductId"
+    $usbFlags = "build.usb_flags=-DUC3BDUINO_USB_VENDOR_ID=$UsbVendorId -DUC3BDUINO_USB_PRODUCT_ID=$UsbProductId"
 }
+if ($EnableLegacyAutoUpload) {
+    Write-Warning 'Only for factory DFU 1.0.2. A 1200-baud DTR close sets nonvolatile GP31 until DFU launch.'
+    $usbFlags += ' -DUC3BDUINO_USB_AUTO_UPLOAD=1 -DUC3BDUINO_FACTORY_DFU_GP31=1'
+    $lines += 'tools.uc3bdfu.upload.pattern=powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{runtime.platform.path}/tools/AutoUpload.ps1" -Port "{serial.port}" -Firmware "{build.path}/{build.project_name}.hex" -ToolPath "{tools.uc3bdfu.path}" -LegacyDevice AT32UC3B0256' + " -UsbVendorId $UsbVendorId -UsbProductId $UsbProductId"
+}
+if ($UsbVendorId) { $lines += $usbFlags }
 [IO.File]::WriteAllLines($settings, $lines, (New-Object Text.UTF8Encoding($false)))
 Write-Host $compiler.Version
 Write-Host "Configured $settings. Restart Arduino IDE."

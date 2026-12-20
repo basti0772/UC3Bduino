@@ -16,11 +16,11 @@ TOOLS = {
     "scripts/dfu-common.ps1", "scripts/dfu-usb.cs", "scripts/upload-dfu.ps1",
     "scripts/installation-common.ps1", "scripts/setup-boards-manager.ps1",
     "scripts/check-boards-compiler.ps1", "scripts/get-dfu-tool.ps1",
-    "scripts/preprocess-arduino.ps1",
+    "scripts/preprocess-arduino.ps1", "tools/AutoUpload.ps1", "tools/auto-upload-common.ps1",
 }
 DOCS = {"INSTALL_ARDUINO_WINDOWS", "THIRD_PARTY_NOTICES", "THIRD_PARTY", "DEVICE_HEADERS",
         "DFU_UPLOAD", "USB_CDC", "TOOLCHAIN", "SPI", "WIRE", "BOARD_REFERENCE", "ILI9341",
-        "CLOCK", "SERIAL"}
+        "CLOCK", "SERIAL", "AUTO_UPLOAD"}
 
 
 def destination(path):

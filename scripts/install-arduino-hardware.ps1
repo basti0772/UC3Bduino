@@ -80,8 +80,8 @@ try {
         throw 'USB CDC requires a verified 8, 12 or 16 MHz OSC0 clock and its mode.'
     }
     if ($EnableLegacyAutoUpload -and (-not $hasUsb -or -not $hasOsc -or
-        $Osc0Hz -ne 12000000 -or $Osc0Mode -ne 'Crystal' -or $LegacyDevice -ne 'AT32UC3B0256')) {
-        throw 'Legacy auto-upload requires explicit USB IDs, confirmed AT32UC3B0256 and a 12 MHz crystal. Verify factory DFU 1.0.2 and accept nonvolatile ISP_FORCE (GP31); see docs/AUTO_UPLOAD.md.'
+        $Osc0Hz -notin @(12000000,16000000) -or $Osc0Mode -ne 'Crystal' -or $LegacyDevice -ne 'AT32UC3B0256')) {
+        throw 'Legacy auto-upload requires explicit USB IDs, confirmed AT32UC3B0256 and a 12 or 16 MHz crystal. Verify factory DFU 1.0.2 and accept nonvolatile ISP_FORCE (GP31); see docs/AUTO_UPLOAD.md.'
     }
     if ($hasOsc -and $SerialRoute -eq 'U0A') {
         throw 'U0A RX uses PA18/XIN0 and conflicts with OSC0. Select another verified route.'
@@ -234,9 +234,10 @@ try {
         }
         $boardConfig += "uc3b0256.build.extra_flags=$buildFlags`n"
         if ($EnableLegacyAutoUpload) {
-            # Keep the nonvolatile GP31 opt-in scoped to the validated profile.
-            $boardConfig += "uc3b0256.menu.osc0.12MHz.build.extra_flags=$buildFlags -DUC3BDUINO_USB_AUTO_UPLOAD=1 -DUC3BDUINO_FACTORY_DFU_GP31=1`n"
-            $boardConfig += "uc3b0256.menu.osc0.12MHz.upload.tool.default=uc3bauto`n"
+            foreach ($clock in '12MHz','16MHz') {
+                $boardConfig += "uc3b0256.menu.osc0.$clock.build.extra_flags=$buildFlags -DUC3BDUINO_USB_AUTO_UPLOAD=1 -DUC3BDUINO_FACTORY_DFU_GP31=1`n"
+                $boardConfig += "uc3b0256.menu.osc0.$clock.upload.tool.default=uc3bauto`n"
+            }
             $boardConfig += "uc3b0256.upload.use_1200bps_touch=false`nuc3b0256.upload.wait_for_upload_port=false`n"
         }
         [IO.File]::WriteAllText((Join-Path $destination 'boards.local.txt'), $boardConfig, $utf8)

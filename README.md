@@ -1,6 +1,6 @@
 # UC3Bduino
 
-**UC3Bduino 0.10.0-rc1 for Arduino IDE 2.x on Windows x64.** Arduino-compatible core for
+**UC3Bduino 0.10.0-rc2 for Arduino IDE 2.x on Windows x64.** Arduino-compatible core for
 **AT32UC3B0256**. Stable FQBN: **`uc3bduino:avr32:uc3b0256`**.
 Physical DFU upload, red LED blinking, USB CDC enumeration and CDC transmission
 have passed on the AT32UC3B0256 / 12 MHz reference board. Repeated automatic
@@ -19,7 +19,7 @@ Match the fitted crystal before uploading. See [clock configuration and the
 ## Install the release candidate
 
 Follow the [Windows Boards Manager guide](docs/INSTALL_ARDUINO_WINDOWS.md).
-The Boards Manager package supports both 12 MHz and 16 MHz crystals.
+The Boards Manager package supports optional automatic upload with 12 MHz and 16 MHz crystals on verified factory DFU 1.0.2 boards. See the Windows guide for setup and initial manual DFU.
 The Windows setup helper installs dfu-programmer 1.1.0. AVR32 GCC is a separate prerequisite.
 
 ## Install from a development checkout

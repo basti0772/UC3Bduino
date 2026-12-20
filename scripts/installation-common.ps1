@@ -152,14 +152,14 @@ function New-Uc3BuildDirectory([string]$OutputDirectory) {
     return $path
 }
 
-function Invoke-Uc3Compile($Context, [string]$Sketch, [string]$BuildRoot) {
+function Invoke-Uc3Compile($Context, [string]$Sketch, [string]$BuildRoot, [string]$BoardId = 'uc3bduino:avr32:uc3b0256') {
     if (-not $Context.Cli) { throw 'Arduino CLI not found. Install it or pass -CliPath.' }
     $name = Split-Path -Leaf $Sketch
     $build = Join-Path $BuildRoot $name
     $log = Join-Path $BuildRoot ($name + '.log')
     try {
         $result = Invoke-Uc3Process $Context.Cli ($Context.CliArgs + @('compile', '--fqbn',
-            'uc3bduino:avr32:uc3b0256', '--build-path', $build, '--verbose', $Sketch)) $Context.Environment 300
+            $BoardId, '--build-path', $build, '--verbose', $Sketch)) $Context.Environment 300
         [IO.File]::WriteAllText($log, $result.Output + $result.Errors)
     } catch {
         [IO.File]::WriteAllText($log, $_.Exception.Message)

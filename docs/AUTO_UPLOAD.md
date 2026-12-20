@@ -5,6 +5,15 @@ AT32UC3B0256 revision I / 12 MHz reference board. Stage 9 is tracked in [SPI](SP
 backend refuses old/unknown chip revisions because of FLASHC errata. An earlier
 cold-reconnect descriptor error remains unresolved; see the evidence below.
 
+## Selecting the clock
+
+For factory DFU 1.0.2 on a confirmed AT32UC3B0256, enable
+`-EnableLegacyAutoUpload` with authorized USB IDs and `-LegacyDevice AT32UC3B0256`
+in the installer. Both crystal selections use the same protected uploader.
+Select the fitted frequency before compiling. For the first upload use
+manual DFU with the new firmware, then select its CDC port. For the test
+script pass `-ClockMHz 16` for the 16 MHz board. The default is 12 MHz.
+
 ## Reference and bootloader analysis
 
 The available board is AT32UC3B0256 with a 12 MHz OSC0 crystal, PA23 active-low
@@ -284,7 +293,7 @@ uploader with a known-good application. A USB disconnect/reconnect with the
 board's normal DFU procedure remains the recovery path. Never remove BOOTPROT
 or replace the bootloader to make an automatic test pass.
 
-Only the AT32UC3B0256 / 12 MHz board is eligible for the experimental backend.
+Only the AT32UC3B0256 with a 12 or 16 MHz crystal is eligible for the experimental backend.
 The portable touch module and host orchestration do not select MCU registers;
 future MCU/clock profiles need separate validation. UART and ADC are outside
 this stage's hardware acceptance.

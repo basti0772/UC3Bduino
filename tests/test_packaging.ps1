@@ -161,14 +161,15 @@ class Fixture {
     $autoPlatform = Join-Path $autoBook 'hardware/uc3bduino/avr32'
     $autoProps = Read-Uc3Properties (Join-Path $autoPlatform 'boards.local.txt')
     $touchFlags = $autoProps['uc3b0256.menu.osc0.12MHz.build.extra_flags']
-    Assert ($touchFlags -match 'USB_AUTO_UPLOAD=1' -and $touchFlags -match 'FACTORY_DFU_GP31=1' -and $autoProps['uc3b0256.build.extra_flags'] -notmatch 'USB_AUTO_UPLOAD|FACTORY_DFU_GP31') 'legacy opt-in is limited to 12 MHz'
+    Assert ($touchFlags -match 'USB_AUTO_UPLOAD=1' -and $touchFlags -match 'FACTORY_DFU_GP31=1' -and $autoProps['uc3b0256.build.extra_flags'] -notmatch 'USB_AUTO_UPLOAD|FACTORY_DFU_GP31') 'legacy opt-in is scoped to crystal menus'
+    Assert ($autoProps['uc3b0256.menu.osc0.16MHz.build.extra_flags'] -eq $touchFlags -and $autoProps['uc3b0256.menu.osc0.16MHz.upload.tool.default'] -eq 'uc3bauto') '16 MHz uses the same protected auto uploader'
     Assert (Test-Path -LiteralPath (Join-Path $autoPlatform 'tools/AutoUpload.ps1')) 'installed platform includes auto uploader'
     $autoLocal = Read-Uc3Properties (Join-Path $autoPlatform 'platform.local.txt')
     $recipe = $autoLocal['tools.uc3bauto.upload.pattern']
     Assert ($autoProps['uc3b0256.menu.osc0.12MHz.upload.tool.default'] -eq 'uc3bauto' -and $recipe.Contains('tools/AutoUpload.ps1') -and $recipe.Contains('-Port "{serial.port}"') -and $autoProps['uc3b0256.upload.use_1200bps_touch'] -eq 'false') 'opt-in Arduino recipe delegates touch once to AutoUpload'
     Assert (-not $props.ContainsKey('tools.uc3bdfu.upload.pattern')) 'default install retains manual DFU recipe'
     Reject { Run-Script 'scripts/install.ps1' @('-SketchbookPath',$invalidBook,'-EnableLegacyAutoUpload') } 'Legacy auto-upload requires' 'auto-upload rejects missing USB identity and device confirmation'
-    Reject { Run-Script 'scripts/install.ps1' @('-SketchbookPath',$invalidBook,'-EnableLegacyAutoUpload','-UsbVendorId','65535','-UsbProductId','65534','-LegacyDevice','AT32UC3B0256','-Osc0Hz','16000000','-Osc0Mode','Crystal') } 'Legacy auto-upload requires' 'auto-upload rejects untested 16 MHz profile'
+    Reject { Run-Script 'scripts/install.ps1' @('-SketchbookPath',$invalidBook,'-EnableLegacyAutoUpload','-UsbVendorId','65535','-UsbProductId','65534','-LegacyDevice','AT32UC3B0256','-Osc0Hz','8000000','-Osc0Mode','Crystal') } 'Legacy auto-upload requires' 'auto-upload rejects unsupported 8 MHz profile'
     Assert ([IO.File]::ReadAllText((Join-Path $defaultPlatform 'variants/uc3b0256/test_pin_config.h')).Contains('#define UC3BDUINO_TEST_PIN_BIT 23')) 'reference D0 defaults to onboard LED PA23'
     $rcBook = Join-Path $work 'explicit internal RC'
     [void](Run-Script 'scripts/install.ps1' @('-SketchbookPath',$rcBook,'-InternalRc'))

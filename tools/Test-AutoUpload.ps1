@@ -11,6 +11,7 @@ param(
     [ValidateRange(1,120)][int]$DfuTimeoutSeconds = 20,
     [ValidateRange(1,120)][int]$ApplicationTimeoutSeconds = 30,
     [ValidateRange(1,120)][int]$IdentityTimeoutSeconds = 15,
+    [ValidateSet(12,16)][int]$ClockMHz = 12,
     [switch]$BuildOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -22,9 +23,9 @@ try {
     . (Join-Path $PSScriptRoot 'auto-upload-common.ps1')
     $context = Get-Uc3Context $SketchbookPath $CliPath $ConfigFile
     $board = Read-Uc3Properties (Join-Path $context.Platform 'boards.local.txt')
-    $flags = $board['uc3b0256.build.extra_flags']
+    $flags = $board["uc3b0256.menu.osc0.${ClockMHz}MHz.build.extra_flags"]
     foreach ($flag in @('-DUC3BDUINO_USB_AUTO_UPLOAD=1','-DUC3BDUINO_FACTORY_DFU_GP31=1',
-        '-DUC3B_CLOCK_SOURCE=2','-DUC3B_OSC0_HZ=12000000UL','-DUC3B_OSC0_CRYSTAL=1')) {
+        '-DUC3B_CLOCK_SOURCE=2','-DUC3B_OSC0_HZ={build.f_cpu}','-DUC3B_OSC0_CRYSTAL=1')) {
         if ($flag -notin ($flags -split '\s+')) { throw "Test requires the reference-board auto-upload installation; missing $flag. See docs/AUTO_UPLOAD.md." }
     }
     foreach ($id in @('VENDOR','PRODUCT')) {
@@ -38,7 +39,7 @@ try {
     [IO.File]::WriteAllText((Join-Path $sketch 'AutoFlashTest.ino'),
         "#define UC3BDUINO_AUTOFLASH_BUILD_ID `"$buildId`"`n$source", (New-Object Text.UTF8Encoding($false)))
     [IO.File]::WriteAllText((Join-Path $output 'build-id.txt'), $buildId)
-    Invoke-Uc3Compile $context $sketch $output
+    Invoke-Uc3Compile $context $sketch $output "uc3bduino:avr32:uc3b0256:osc0=${ClockMHz}MHz"
     Write-Host "[PASS] Build: $buildId"
     $firmware = Join-Path $output 'AutoFlashTest/AutoFlashTest.ino.hex'
     if (-not $ToolPath) {
@@ -52,9 +53,9 @@ try {
     }
     $application = Invoke-AutoUpload -Firmware $firmware -Port $Port -UsbVendorId $UsbVendorId -UsbProductId $UsbProductId `
         -ToolPath $ToolPath -LegacyDevice $LegacyDevice -DfuTimeoutSeconds $DfuTimeoutSeconds -ApplicationTimeoutSeconds $ApplicationTimeoutSeconds
-    $text = Read-AutoIdentity $application.Port $buildId $IdentityTimeoutSeconds (Join-Path $output 'cdc.log')
+    $text = Read-AutoIdentity $application.Port $buildId $IdentityTimeoutSeconds (Join-Path $output 'cdc.log') $ClockMHz
     Write-Host $text.Trim()
-    Write-Host '[PASS] Application identification: unique build, AT32UC3B0256, 12 MHz, USB CDC'
+    Write-Host "[PASS] Application identification: unique build, AT32UC3B0256, $ClockMHz MHz, USB CDC"
     Write-Host "PASS: automatic hardware cycle completed. Evidence: $output"
     Write-Host 'LED flashing requires visual observation; no UART or ADC hardware claim is made.'
 } catch {

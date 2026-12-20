@@ -22,6 +22,8 @@ void loop()
         SerialUSB.println("Board: AT32UC3B0256");
 #if F_CPU == 12000000L
         SerialUSB.println("Clock: 12 MHz");
+#elif F_CPU == 16000000L
+        SerialUSB.println("Clock: 16 MHz");
 #else
         SerialUSB.print("Clock Hz: "); SerialUSB.println((unsigned long)F_CPU);
 #endif

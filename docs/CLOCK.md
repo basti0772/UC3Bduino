@@ -17,8 +17,7 @@ Both `F_CPU` and `UC3B_OSC0_HZ` come from `build.f_cpu`. Reinstall older
 sketchbook profiles to regenerate their fixed clock flags. An explicit
 16 MHz crystal installation keeps 16 MHz as its first option. Internal RC,
 external clock inputs and other crystal frequencies keep their fixed profiles.
-Legacy GP31 automatic upload remains opt-in at 12 MHz. Use manual DFU at
-16 MHz. USB CDC requires configured USB IDs at either frequency.
+Legacy GP31 automatic upload is opt-in at 12 and 16 MHz. Bootstrap once via manual DFU. USB CDC requires configured USB IDs at either frequency.
 
 | Nominal setting | 12 MHz | 16 MHz |
 | --- | ---: | ---: |

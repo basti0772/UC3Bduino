@@ -108,6 +108,24 @@ def validate(work, url):
                          "-ToolPath", str(tool), "-LegacyDevice", "AT32UC3B0256"]
     if "CHECK ONLY" not in run(args, "dfu-recipe-preflight"):
         raise RuntimeError("Expected DFU preflight result")
+    setup = powershell + [str(installed / "tools/setup-boards-manager.ps1"), "-DfuToolPath", str(tool)]
+    if not (installed / "tools/AutoUpload.ps1").is_file() or not (installed / "tools/auto-upload-common.ps1").is_file():
+        raise RuntimeError("Missing automatic upload tools")
+    run(setup + ["-EnableLegacyAutoUpload", "-LegacyDevice", "AT32UC3B0256",
+                 "-UsbVendorId", "65535", "-UsbProductId", "65534"], "auto-setup")
+    for mhz in (12, 16):
+        sketch = installed / "libraries/UC3BduinoExamples/examples/AutoFlashTest"
+        command = cli + ["compile", "--fqbn", FQBN + f":osc0={mhz}MHz", str(sketch)] + extra
+        props = run(command + ["--show-properties=expanded"], f"auto-properties-{mhz}")
+        for expected in ("tools/AutoUpload.ps1", "-DUC3BDUINO_USB_AUTO_UPLOAD=1",
+                         "-DUC3BDUINO_FACTORY_DFU_GP31=1", f"-DUC3B_OSC0_HZ={mhz}000000L"):
+            if expected not in props:
+                raise RuntimeError(f"Missing {expected} for {mhz} MHz")
+        run(command, f"auto-compile-{mhz}")
+    run(setup, "restore-manual")
+    props = run(command + ["--show-properties=expanded"], "manual-properties")
+    if "tools/AutoUpload.ps1" in props or "-DUC3BDUINO_FACTORY_DFU_GP31" in props:
+        raise RuntimeError("Auto-upload still enabled after restoring default setup")
     print(f"Installed test completed: {url}", flush=True)
 
 

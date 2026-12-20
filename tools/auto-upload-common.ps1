@@ -132,13 +132,13 @@ function Invoke-AutoUpload {
     }
 }
 
-function Test-AutoIdentity([string]$Text, [string]$BuildId) {
+function Test-AutoIdentity([string]$Text, [string]$BuildId, [ValidateSet(12,16)][int]$ClockMHz = 12) {
     $pattern = '(?m)^UC3Bduino AutoFlash Test\r?\nBuild: ' + [regex]::Escape($BuildId) +
-        '\r?\nBoard: AT32UC3B0256\r?\nClock: 12 MHz\r?\nUSB CDC: OK\r?$'
+        '\r?\nBoard: AT32UC3B0256\r?\nClock: ' + $ClockMHz + ' MHz\r?\nUSB CDC: OK\r?$'
     return $Text -match $pattern
 }
 
-function Read-AutoIdentity([string]$Port, [string]$BuildId, [int]$TimeoutSeconds, [string]$LogPath) {
+function Read-AutoIdentity([string]$Port, [string]$BuildId, [int]$TimeoutSeconds, [string]$LogPath, [ValidateSet(12,16)][int]$ClockMHz = 12) {
     $serial = New-Object IO.Ports.SerialPort($Port,115200,[IO.Ports.Parity]::None,8,[IO.Ports.StopBits]::One)
     $received = ''
     try {
@@ -149,7 +149,7 @@ function Read-AutoIdentity([string]$Port, [string]$BuildId, [int]$TimeoutSeconds
         do {
             $received += $serial.ReadExisting()
             if ($received.Length -gt 65536) { throw 'Unexpectedly large CDC response; identity was not accepted.' }
-            if (Test-AutoIdentity $received $BuildId) { return $received }
+            if (Test-AutoIdentity $received $BuildId $ClockMHz) { return $received }
             Start-Sleep -Milliseconds 100
         } while ($timer.Elapsed.TotalSeconds -lt $TimeoutSeconds)
         throw "Application identification timed out on $Port (expected build $BuildId)."
