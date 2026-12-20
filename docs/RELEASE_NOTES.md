@@ -1,9 +1,8 @@
-# UC3Bduino v0.9.0-rc2 preparation
+# UC3Bduino 0.10.0-rc1
 
-Development candidate for AT32UC3B0256 / 12-MHz OSC0, based on the public
-0.9.0-rc1 commit 75cf32f. This candidate is prepared on codex/spi-ili9341.
-Install from source as described in [ILI9341](ILI9341.md). Publication of rc2 is
-pending. The public Boards Manager index currently serves rc1.
+Select the fitted crystal in Tools → Quarzfrequenz. The default remains 12 MHz. For 16 MHz use `uc3bduino:avr32:uc3b0256:osc0=16MHz` and manual factory DFU. CPU and OSC0 settings now follow the same selection. UART uses fractional divisors when needed. The development build of USBSerialSCPI passed DFU readback and USB queries on a 16 MHz AT32UC3B0256.
+
+## Earlier display support
 
 - Separate UC3Bduino_ILI9341 0.1.0 library with RGB565 geometry, original 5x7
   font, 64-byte block writes, bounded errors and no heap/framebuffer.

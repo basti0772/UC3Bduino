@@ -1,6 +1,6 @@
 # UC3Bduino
 
-**UC3Bduino 0.10.0-dev for Arduino IDE 2.x on Windows x64.** Arduino-compatible core for
+**UC3Bduino 0.10.0-rc1 for Arduino IDE 2.x on Windows x64.** Arduino-compatible core for
 **AT32UC3B0256**. Stable FQBN: **`uc3bduino:avr32:uc3b0256`**.
 Physical DFU upload, red LED blinking, USB CDC enumeration and CDC transmission
 have passed on the AT32UC3B0256 / 12 MHz reference board. Repeated automatic
@@ -10,7 +10,7 @@ TFT_eSPI/PDCA port and its measured results are in [SPI DMA](docs/SPI_DMA.md).
 Wire provides a GPIO software master; external I²C communication is untested.
 Preserve the factory DFU bootloader.
 
-In this development version select **Werkzeuge → Quarzfrequenz** in Arduino
+Select **Werkzeuge → Quarzfrequenz** in Arduino
 IDE 2.x. **12 MHz (Standard)** preserves the existing FQBN. For a 16 MHz
 crystal use **16 MHz** or `uc3bduino:avr32:uc3b0256:osc0=16MHz` in Arduino CLI.
 Match the fitted crystal before uploading. See [clock configuration and the
@@ -19,8 +19,7 @@ Match the fitted crystal before uploading. See [clock configuration and the
 ## Install the release candidate
 
 Follow the [Windows Boards Manager guide](docs/INSTALL_ARDUINO_WINDOWS.md).
-The published candidate remains 0.9.0-rc1; this development branch is installed
-from source and does not replace existing release assets.
+The Boards Manager package supports both 12 MHz and 16 MHz crystals.
 The Windows setup helper installs dfu-programmer 1.1.0. AVR32 GCC is a separate prerequisite.
 
 ## Install from a development checkout
