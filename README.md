@@ -62,6 +62,7 @@ See [packaging/version policy](docs/PACKAGING.md), [changelog](CHANGELOG.md),
 | analogRead(A0..A7) | Implemented; native 10 bits, build/host checks; hardware pending |
 | analogReference / analogReadResolution | Not supported; external ADVREF, fixed 10-bit API |
 | SPI master | Modes 0–3, transactions, byte/word/buffer transfers; internal loopback and reference ILI9341 passed; optional TX PDCA |
+| [UC3Bduino_SD](arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_SD/README.md) | SPI SD card reader for FAT16 and FAT32, sequential reads of root directory 8.3 files |
 | Wire / I²C | Software GPIO master, 32-byte buffers, repeated START, bounded waits; external bus untested |
 | PWM | Not implemented |
 
