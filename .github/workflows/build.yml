@@ -68,7 +68,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           vcpkg install zlib:x64-windows-static
-          cmake -S .scratch/unshield -B .scratch/out -A x64 -DBUILD_STATIC=ON -DUSE_OUR_OWN_MD5=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static
+          cmake -S .scratch/unshield -B .scratch/out -A x64 -DBUILD_STATIC=ON -DUSE_OUR_OWN_MD5=ON "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static
           cmake --build .scratch/out --config Release
           $exe = Get-ChildItem .scratch/out -Recurse -Filter unshield.exe | Select-Object -First 1
           if (!$exe) { throw 'unshield missing' }
