@@ -8,7 +8,7 @@ void loop()
 {
     Wire.beginTransmission(DEVICE_ADDRESS);
     Wire.write(REGISTER_ADDRESS);
-    uint8_t status = Wire.endTransmission(false); // Actually transmitted and ACKed, no STOP.
+    uint8_t status = Wire.endTransmission(false); // Queue the internal address for requestFrom().
     if (!status && Wire.requestFrom(DEVICE_ADDRESS, 2) == 2) {
         if (SerialUSB) {
             SerialUSB.print("Register bytes (decimal): "); SerialUSB.print(Wire.read());
@@ -16,7 +16,7 @@ void loop()
         }
     } else {
         if (SerialUSB) { SerialUSB.print("I2C error: "); SerialUSB.println(status ? status : Wire.lastError()); }
-        Wire.end(); Wire.begin(); // Bounded STOP/release and fresh configuration.
+        Wire.end(); Wire.begin();
     }
     delay(1000);
 }

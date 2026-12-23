@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current: Stage 10 – Wire / software I2C master (0.9.0-dev)**
+**Current: Stage 10 – Wire / hardware TWI**
 
 Each stage should have its own review and validation. A checked build is not a
 claim of working peripherals or Arduino compatibility.
@@ -45,9 +45,9 @@ claim of working peripherals or Arduino compatibility.
 9. **SPI** — master begin/end, foreground transactions, four modes, both bit orders,
    byte/word/buffer transfers, bounded failures. Internal reference-board loopback
    passed; external bus/slave operation untested. See [SPI](SPI.md).
-10. **Wire / I2C** — foreground GPIO software master, 32-byte buffers, real probes,
-    repeated START, clock stretching and bounded waits. External bus untested;
-    native TWI offload remains deferred. See [WIRE](WIRE.md).
+10. **Wire / I2C** — polling TWI with selectable software fallback. AT24C16B
+    verified on the 16 MHz board. Next: scope the Fast-mode signals, validate
+    physical stuck-bus recovery and repeat on 12 MHz. See [WIRE](WIRE.md).
 11. **PWM / analogWrite** — verified timer/output mapping.
 12. **External interrupts / attachInterrupt** — application interrupt API.
 13. **EEPROM / persistent storage** — storage strategy with flash protections.

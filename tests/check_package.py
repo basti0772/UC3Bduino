@@ -27,5 +27,8 @@ for path in paths:
     assert not re.search(r'(^|/)(\.\.?|\.git|\.scratch|dist|build)(/|$)|\.local\.txt$|\.(exe|dll|o|elf|hex|bin|a|zip|pyc)$', path), path
 if (ROOT / '.git').exists():
     tracked = set(subprocess.check_output(['git', 'ls-files'], cwd=ROOT, text=True).splitlines())
+    # Published archives are distribution artifacts, never source inputs.
+    tracked = {p for p in tracked if not re.fullmatch(
+        r'releases/(?:SHA256SUMS[.]txt|uc3bduino-avr32-[0-9.]+-rc[0-9]+[.]zip)', p)}
     assert not tracked - set(paths), 'Tracked source missing from manifest: ' + str(tracked - set(paths))
 print(f'PASS: packaging metadata {version}, {len(paths)} source files (no firmware build)')

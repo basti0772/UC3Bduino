@@ -4,6 +4,7 @@
 CHANGELOG.md
 LICENSE
 Makefile
+PROJECT_STATUS.md
 README.md
 VERSION
 arduino/README.md
@@ -78,6 +79,8 @@ examples/Blink/Blink.ino
 examples/Blink/README.md
 examples/DigitalOutput/DigitalOutput.ino
 examples/GpioSmoke/GpioSmoke.ino
+examples/HardwareI2CEEPROMTest/HardwareI2CEEPROMTest.ino
+examples/HardwareI2CScanner/HardwareI2CScanner.ino
 examples/ILI9341Test/BoardConfig.h
 examples/ILI9341Test/ILI9341Test.ino
 examples/MicrosPulse/MicrosPulse.ino
@@ -138,6 +141,8 @@ src/hal/uc3b_gpio.h
 src/hal/uc3b_i2c.c
 src/hal/uc3b_i2c.h
 src/hal/uc3b_i2c_hw.h
+src/hal/uc3b_i2c_soft.h
+src/hal/uc3b_i2c_soft.inc
 src/hal/uc3b_irq.h
 src/hal/uc3b_spi.c
 src/hal/uc3b_spi.h

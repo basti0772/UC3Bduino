@@ -61,7 +61,7 @@ function Get-AutoUsbSnapshot {
         if ($script:scenario -eq 'already-dfu') { $dfu }
     } elseif ($script:scenario -eq 'no-reset') { $cdc }
     elseif ($script:launched) {
-        if ($script:scenario -eq 'no-app') { $dfu }
+        if ($script:scenario -in @('no-app','no-app-disconnect')) { $dfu }
         else { [pscustomobject]@{Id=$cdc.Id;Port='COM9';Vendor=$cdc.Vendor;Product=$cdc.Product;Location=$cdc.Location;Dfu=$false} }
     } elseif ($script:scenario -ne 'no-dfu') {
         if ($script:scenario -eq 'wrong-location') {
@@ -95,6 +95,12 @@ function Invoke-DfuUpload {
             $failure = New-Object Exception('synthetic flash failure'); $failure.Data['ExitCode'] = 7; throw $failure
         }
         $script:launched = $true
+        if ($script:scenario -in @('launch-disconnect','flash-disconnect','no-app-disconnect')) {
+            $failure = New-Object Exception('synthetic disconnect')
+            $failure.Data['ExitCode'] = -2
+            $failure.Data['DfuStep'] = if ($script:scenario -eq 'flash-disconnect') { 'flash' } else { 'launch' }
+            throw $failure
+        }
     }
 }
 function Run([string]$Scenario) {
@@ -105,6 +111,9 @@ $directory = Join-Path (Split-Path -Parent $PSScriptRoot) ('.scratch/auto-tests-
 [void](New-Item -ItemType Directory -Path $directory)
 $firmware = Join-Path $directory 'firmware with spaces.hex'
 [IO.File]::WriteAllText($firmware, ":0200000480007A`n:04200000D703000002`n:00000001FF`n")
+Reject { Run 'flash-disconnect' } 'synthetic disconnect'
+$result = Run 'launch-disconnect'
+Assert ($result.Port -eq 'COM9') 'launch disconnect requires returning CDC'
 $result = Run 'success'
 Assert ($result.Port -eq 'COM9' -and $script:uploads -eq 1 -and $script:launched) 'complete lifecycle accepts changed COM number'
 foreach ($case in @(
@@ -118,6 +127,7 @@ $caughtCode = 0
 try { Run 'flash-fail' | Out-Null } catch { $caughtCode = $_.Exception.Data['ExitCode'] }
 Assert ($caughtCode -eq 7 -and -not $script:launched) 'flasher failure propagates without application launch'
 Reject { Run 'no-app' } 'application CDC'
+Reject { Run 'no-app-disconnect' } 'application CDC'
 Assert ($script:uploads -eq 1) 'missing application is not reported as successful cycle'
 [IO.File]::WriteAllText($firmware, 'invalid')
 Reject { Run 'success' } 'Malformed'

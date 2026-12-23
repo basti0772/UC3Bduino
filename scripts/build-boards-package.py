@@ -34,7 +34,7 @@ def destination(path):
         return "tools/" + Path(path).name
     if path.startswith("examples/") and (ROOT / Path(path).parent / (Path(path).parent.name + ".ino")).is_file():
         return "libraries/UC3BduinoExamples/" + path
-    if path in {"LICENSE", "VERSION"} or (path.startswith("docs/") and Path(path).stem in DOCS):
+    if path in {"LICENSE", "VERSION", "PROJECT_STATUS.md"} or (path.startswith("docs/") and Path(path).stem in DOCS):
         return path
     return None
 

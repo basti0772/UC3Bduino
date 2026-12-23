@@ -1,163 +1,93 @@
-# Stage 10 — Wire / software I2C master
+# Wire am Hardware-TWI des AT32UC3B0256
 
-Experimental Arduino-style `Wire` master using **open-drain GPIO software I2C**.
-This stage does **not** implement the native UC3B TWI peripheral. Host protocol
-tests and target compilation are required; external I2C communication remains
-**HARDWARE NOT TESTED** because no device/pull-ups were available.
+Der synchrone Wire-Master verwendet den TWI-Controller bei `0xFFFF2C00`. Die Boardvariante und der Geräteheader `uc3b0256.h` stimmen mit Tabelle 4-1 des Datenblatts überein. `Wire.begin()` aktiviert den TWI-Takt auf PBA (Bit 6 in PBAMASK), setzt den Controller zurück und schaltet die beiden Pads auf Funktion A. Das TWI steuert START, Takt, ACK/NACK und STOP. `Wire.end()` gibt die Pads als Eingänge frei. [UC3B-Datenblatt, Tabelle 4-1 und Kapitel 19](https://ww1.microchip.com/downloads/en/DeviceDoc/doc32059.pdf)
 
-## Backend choice and scope
+| Signal | Arduino-Index | MCU-Pad | Pin im 64-poligen Gehäuse |
+| --- | ---: | --- | ---: |
+| SDA | 14 | PA10, Funktion A | 29 |
+| SCL | 15 | PA09, Funktion A | 28 |
 
-The legacy TWI block automatically sends STOP when its transmit shifter and
-holding register empty (32059L §19.14.1). Its internal-address facility supports
-particular combined reads, not arbitrary Wire-style held-bus sequences. It also
-has receive-overrun and reset-status errata (§31.2). A later native/DMA backend
-needs separate validation of those restrictions and USB/timer concurrency.
+Am beschriebenen Board haben SCL und SDA jeweils 10 kΩ Pull-up gegen 3,3 V und 100 Ω in Serie. Der EEPROM hat gemeinsame Masse mit dem UC3B und WP liegt auf GND. Der bestehende Arduino-Name `LED_BUILTIN` bezeichnet weiterhin PA23.
 
-This first master uses GPIO so that address-only probes, ACK/NACK reporting and
-general repeated STARTs have their actual bus semantics. `endTransmission(false)`
-sends the address/data immediately and checks ACK; it does not merely defer the
-write until a later read. No fabricated successful probe, dummy data byte or
-implicit STOP is substituted. USB/timer interrupts are not masked by this driver.
+## Takt
 
-Only a single foreground master is supported. There is no slave/callback API,
-DMA, ISR use, multi-master scheduling, native TWI offload, 10-bit addressing,
-general call, SMBus-specific protocol, 400 kHz mode or arbitrary pin selection.
-This is a bounded, synchronous Wire subset, not full Arduino Stream/Print ABI
-compatibility or a claim that every sensor library works unchanged.
+`setClock(hz)` unterstützt 1 bis 400 kHz im Hardwaremodus und 1 bis 100 kHz bei GPIO. Die HAL liest `uc3b_clock_get_pba_hz()`. Der Clock-Startup setzt den PBA-Teiler in beiden Quarzprofilen auf 1. PLL1 liefert separat den USB-Takt. Für gleiche High- und Low-Intervalle gilt `f_SCL = f_PBA / (2 × (4 + DIV × 2^CKDIV))`. Die HAL wählt den kleinsten passenden Vorteiler und rundet die Periodendauer auf. Anstiegszeit, Synchronisation und Clock Stretching können die gemessene Frequenz verringern. [UC3B-Datenblatt, Abschnitte 19.10.4 und 19.14.5](https://ww1.microchip.com/downloads/en/DeviceDoc/doc32059.pdf#page=251)
 
-## Pins and electrical setup
+| OSC0 / PBA | Ziel | CKDIV | CHDIV / CLDIV | Nominal |
+| --- | ---: | ---: | ---: | ---: |
+| 12 MHz | 100 kHz | 0 | 56 / 56 | 100 kHz |
+| 16 MHz | 100 kHz | 0 | 76 / 76 | 100 kHz |
+| 12 MHz | 400 kHz | 0 | 10 / 12 | 400 kHz |
+| 16 MHz | 400 kHz | 0 | 15 / 17 | 400 kHz |
 
-| Name | Arduino logical index | MCU pad | Operation |
-| --- | --- | --- | --- |
-| SDA | 14 | PA10 | Open-drain GPIO |
-| SCL | 15 | PA09 | Open-drain GPIO |
+Im Fast Mode erhält die Low-Phase mindestens 1,3 µs. Bei CKDIV=0 ist
+die Periodendauer in PBA-Zyklen gleich 8 + CHDIV + CLDIV. Der Controller
+berücksichtigt Clock Stretching. Die Transaktion bleibt zeitlich begrenzt.
+PA09 und PA10 dürfen nicht gleichzeitig als SPI-NPCS2 bzw. NPCS3 dienen.
 
-These append to the existing map; D0, A0–A7, LED_BUILTIN and all SPI indices are
-unchanged. They are MCU pad names, not connector pin numbers. The route does not
-overlap the fixed LED, crystal, ADC or current SPI bus. A custom D0 can alias a
-bus pad; do not use GPIO/another peripheral on the same pins while Wire owns them.
+## Auswahl und Migration
 
-External pull-ups to a supply compatible with the board's VDDIO and the target
-device are required. This stage does not establish connector routing or 5 V
-tolerance. `Wire.begin()` disables internal pull-ups and preloads the GPIO latch
-LOW. A LOW bit enables the output driver; a HIGH bit disables it and samples the
-actual pin. The driver never actively drives HIGH. `Wire.end()` releases both
-pins as floating GPIO. No TWI, clock-tree, bootloader or interrupt-vector registers
-are changed. The GPIO offsets and MCU pin identities are checked at compile time.
+Im Sketchbook-Installer dieses Branches unter **Werkzeuge → Wire (I2C)**
+Hardware TWI (Standard) oder Software GPIO wählen. CLI-Beispiele
+`uc3bduino:avr32:uc3b0256:osc0=16MHz,wire=twi` und
+`uc3bduino:avr32:uc3b0256:osc0=12MHz,wire=soft`. Im GPIO-Modus
+erzeugt Software die Pegel durch Low-Treiben und Freigabe. Die API puffert
+auch dort das Präfix bis zum Leseaufruf. Nur der GPIO-Modus erlaubt einen
+leeren Schreibtransfer als Adressprobe. Bei TWI gibt es dafür keinen
+eigenständigen Befehl. Es wird kein erfundenes Datenbyte gesendet.
 
-## API
+## API und Fehler
+
+`begin()` stellt 100 kHz und 25 ms Timeout ein. `beginTransmission()`, `write()` und `endTransmission()` übertragen 1 bis 32 Datenbytes an eine 7-Bit-Adresse von `0x08` bis `0x77`. `requestFrom()` liefert die Anzahl empfangener Bytes (maximal 32) oder bei einem Fehler null. `available()`, `peek()` und `read()` arbeiten auf dem Empfangspuffer. Fehlgeschlagene Transfers verwerfen Teildaten. Ein leerer Puffer liefert bei `read()` und `peek()` den Wert −1.
 
 ```cpp
-#include <Wire.h>
-void setup() {
-    Wire.begin();
-    Wire.setClock(100000UL);
-}
-void loop() {
-    Wire.beginTransmission(0x50); // Replace address/register for your device.
-    Wire.write(0);                // Integer zero is a data byte, not a null pointer.
-    uint8_t error = Wire.endTransmission(false);
-    if (!error && Wire.requestFrom(0x50, 2) == 2) {
-        int first = Wire.read();
-        int second = Wire.read();
-        (void)first; (void)second;
-    } else {
-        Wire.end(); Wire.begin();
-    }
-    delay(100);
+Wire.beginTransmission(0x51);
+Wire.write(0x04);                      // EEPROM-Wortadresse 0x104
+uint8_t err = Wire.endTransmission(false);
+if (err == 0 && Wire.requestFrom(0x51, 2) == 2) {
+    int first = Wire.read();
+    int second = Wire.read();
+    // first und second auswerten
 }
 ```
 
-Supported: `begin()`, `end()`, `setClock(hz)`, `beginTransmission(address)`,
-`write(byte/integer)`, `write(buffer,count)`, `write(text)`,
-`endTransmission(sendStop=true)`, `requestFrom(address,count,sendStop=true)`,
-`available()`, `read()`, `peek()` and `flush()` (no-op: transfers are synchronous).
-Only 7-bit unicast addresses `0x08..0x77` are accepted. A zero-byte transmission
-is a real address-only write probe. Reserved addresses are rejected without
-starting a transfer. No automatic scanner runs at initialization.
+Der Controller erzeugt einen Repeated Start beim Lesen mit interner Adresse. `endTransmission(false)` puffert dafür ein bis drei Präfixbytes. Erst `requestFrom(adresse, anzahl, true)` an dieselbe Adresse führt die Busoperation aus. Ein Erfolg beim Puffern bestätigt daher noch kein ACK. Auf dem Bus ergibt sich START → Adresse/W → Präfix → Repeated START → Adresse/R → Daten → letztes NACK → STOP. Ein normaler Schreibtransfer endet durch automatisches STOP, sobald Schieberegister und THR leer sind. [UC3B-Datenblatt, Abschnitte 19.10.5–19.10.7](https://ww1.microchip.com/downloads/en/DeviceDoc/doc32059.pdf#page=223)
 
-TX and RX buffers each hold 32 bytes. `write()` returns the number accepted;
-TX overflow aborts the entire queued operation before it is sent. `requestFrom`
-rejects counts above 32, returns the exact received count on success and zero on
-failure. Failed/partial reads expose no stale or partial RX bytes. `read()` and
-`peek()` return -1 when empty. A zero-length read is a no-op and does not release
-a previously held bus. Calling `requestFrom` while assembling a transmission is
-rejected. Clock/timeout settings cannot be changed inside that transmission or
-while the HAL holds the bus.
+Leere Schreibtransfers, beliebige Verkettungen und Reads mit `sendStop=false` liefern Fehler 4. Für den Scan und das ACK-Polling dient ein expliziter Ein-Byte-Read. Er kann auf anderen Busteilnehmern einen FIFO oder ein Statusregister lesen. Beim AT24C16B bewegt er den flüchtigen Adresszeiger. Jeder folgende gezielte Zugriff setzt die Wortadresse explizit.
 
-Both write and read support `sendStop=false`. The bus remains owned with SCL
-LOW until the next operation, which emits a repeated START. The final byte of
-each read is NACKed, even when followed by repeated START instead of STOP.
-Always follow a held transfer with another operation or `Wire.end()`; the
-foreground driver cannot release an abandoned bus in the background. Calling
-`begin()` finishes/releases an old held transaction and restores defaults.
+| Code | Bedeutung |
+| ---: | --- |
+| 0 | Erfolg |
+| 1 | TX-Pufferüberlauf, Auftrag verworfen |
+| 2 | NACK vor beobachtetem Adress-ACK, bei kombinierten Reads auch innerhalb der Präfixphase möglich |
+| 3 | NACK nach beobachtetem TXRDY im Schreibtransfer |
+| 4 | Ungültiger Aufruf, nicht unterstützte Sequenz, Arbitration verloren, Overrun oder vorzeitiges Transferende |
+| 5 | Timeout beim Warten auf Takt, freie Leitungen oder Transferfortschritt |
 
-The provided global `Wire` object needs no constructor or heap. `begin(address)`,
-`onReceive/onRequest`, `Stream` helpers, Print formatting and the two-argument
-AVR `setWireTimeout(timeout, resetFlag)` overload are not provided.
+`endTransmission()` liefert den Status direkt. `lastError()` liefert ihn auch nach Reads und Konfiguration. Der Controller meldet NACK über ein gemeinsames Statusbit. Die genaue Byteposition lässt sich bei zusammenfallenden Ereignissen nicht bestimmen. `setWireTimeout(us)` akzeptiert 1 bis 1.000.000 µs. Das CPU-COUNT-Limit gilt für den gesamten Transfer einschließlich Busfreigabe. Ein zusätzlicher Pollzähler begrenzt die Wartezeit bei stehendem COUNT. `getWireTimeoutFlag()` bleibt nach einem Timeout gesetzt, bis `clearWireTimeoutFlag()` oder eine Neuinitialisierung erfolgt.
 
-## Timing and failure behavior
+Nach einem Transferfehler initialisiert die HAL den TWI-Controller mit den gewählten Taktteilern neu. Bleibt SDA vor START bis zum Timeout niedrig und SCL hoch, gibt der Hardwaretreiber bei einem einzelnen Master bis zu neun Open-Drain-Taktimpulse aus. Wird SDA frei, folgt STOP. Bei festgehaltenem SCL wird kein High erzwungen. Der fehlgeschlagene Aufruf liefert weiterhin 5, ohne Schreibdaten erneut zu senden. Nach Software-Reset liest die HAL RHR gemäß Erratum. Bei mehrbyteigen Reads muss die CPU RHR rechtzeitig leeren. Lange fremde Interrupt-Handler können einen Overrun verursachen. Die API ist für synchronen Aufruf im Vordergrund mit einem Master ausgelegt. [UC3B-Errata](https://ww1.microchip.com/downloads/en/DeviceDoc/doc32059.pdf#page=637)
 
-`setClock()` accepts 1,000–100,000 Hz; default is 100,000. The requested value is
-an **upper bound**, not a measured bus rate. CPU COUNT supplies a ceiling-rounded
-half-period; GPIO/software overhead, interrupts, pull-up rise time and stretching
-make the actual bus slower. The driver waits for SCL to actually rise before
-starting the HIGH interval. It does not disable interrupts to enforce timing.
-Physical timing, rise/fall times, noise rejection and electrical compliance have
-not been measured. Firmware requires CPU clock metadata between 1 and 60 MHz;
-nominal 115.2 kHz RCSYS is rejected. The reference board uses 12 MHz OSC0.
+Ab mehr als 100 kHz maskiert die HAL Interrupts ab START für höchstens
+etwa 0,91 ms pro Frame bei laufendem CPU-Zähler. Anschließend bleiben nur
+kurze kritische Abschnitte für Registerzugriffe. Der UC3B puffert eingehende
+Bytes bei vollem RHR nicht unbegrenzt. Lange Interrupts können daher Fehler 4
+verursachen. UART- und andere Latenzanforderungen vorab prüfen.
+Der Treiber verwendet weder TWI-Interrupts noch DMA.
 
-`setWireTimeout(us=25000)` accepts 1..1,000,000 us after `begin()`; zero cannot
-disable timeouts. Each operation has one total CPU-count budget, including
-stretching and software delays. Cycles/us round up on non-integral-MHz clocks.
-A separate 100,000-poll cap per wait prevents hangs if COUNT stops and can abort
-earlier than the requested timeout. Very slow transfers/large buffers may need
-a larger budget. `getWireTimeoutFlag()` latches timeout status until
-`clearWireTimeoutFlag()` or fresh `begin()`.
+## Beispiele und Testgrenzen
 
-| Result | Meaning |
-| --- | --- |
-| 0 | Transfer completed and ACKed |
-| 1 | TX buffer overflow; queued transmission not sent |
-| 2 | Address NACK |
-| 3 | Data-byte NACK |
-| 4 | Invalid argument/state, busy SDA or line contention |
-| 5 | Timeout / stopped counter / polling limit |
+- `HardwareI2CScanner` meldet die Implementierung, Sollfrequenz, ACK-Adressen
+  sowie im Hardwaremodus CWGR, Taktfreigabe und GPIO-Zustand. Nur an
+  Bussystemen einsetzen, auf denen ein Byte Lesen pro Adresse zulässig ist.
+- `HardwareI2CEEPROMTest` ist für den bestätigten [AT24C16B](https://ww1.microchip.com/downloads/en/devicedoc/doc5175.pdf)
+  vorgesehen. Er setzt nur die flüchtige Wortadresse, programmiert keine
+  Daten und setzt voraus, dass 0x49 frei ist. Den seriellen Monitor mit DTR
+  öffnen. Jede neue Verbindung startet den Test. Das Beispiel prüft NACK,
+  einen absichtlichen 1-µs-Timeout, Neuinitialisierung, 2048 Byte mit CRC32
+  und 1000 Lesevorgänge. Hardware testet 100 und 400 kHz und schaltet zurück.
+  Für andere Bauteile zuerst Adressierung und zulässigen Takt prüfen.
 
-`endTransmission()` returns this result. `lastError()` supplies it for a failed
-read or void configuration call. Boolean `Wire` means initialized with valid
-settings and last error zero; it does not mean a device is connected.
-
-After NACK the driver attempts STOP within the same deadline. Timeout or detected
-contention releases both outputs; it never drives a HIGH or blindly generates
-bus-clear clocks. A physically stuck device may still hold a line LOW. Fix the
-wiring/target cause and call `end()/begin()` before retrying. After an API argument
-error while a previous bus transfer was held, explicitly end that transaction.
-Some bytes may already have reached the device before a transfer error: retry
-according to that device's protocol. Contention detection is not multi-master
-arbitration support.
-
-## Examples and validation
-
-- `WireScanner`: address-only scan with separate NACK versus bus-fault handling.
-- `WireRegisterRead`: actual write + repeated START + two-byte read template.
-- `WireApiSmoke`: initialization, invalid-argument and buffer checks only; it
-  releases PA09/PA10 but performs no I2C START or device transaction. CDC and LED
-  remain available. A PASS is an API/runtime check, not bus hardware validation.
-
-Native tests run the actual bit engine with a scripted open-drain peer and inspect
-clocked data, address direction, ACK/final NACK, START/STOP and held-bus behavior.
-They also cover clock stretching, stuck lines, contention, COUNT wrap/freeze,
-timeout recovery, API buffer limits, partial-read suppression and result codes.
-Final target builds, API smoke evidence and regression commands are in
-[TESTING](TESTING.md). No external I2C device, clock rate or signal waveform has
-been hardware-validated; the owner confirmed no I2C wiring on 2026-10-31.
-
-## References
-
-- [UC3B datasheet 32059L](https://ww1.microchip.com/downloads/en/DeviceDoc/doc32059.pdf):
-  pin map, GPIO, §19.14.1 automatic STOP and §31.2 TWI errata.
-- [NXP UM10204](https://www.nxp.com/docs/en/user-guide/UM10204.pdf):
-  open-drain signaling, START/STOP, ACK/NACK, stretching and Standard-mode timing.
-- [Arduino Wire public API](https://github.com/arduino/ArduinoCore-avr/blob/master/libraries/Wire/src/Wire.h):
-  API names/semantics only; no third-party implementation was copied.
+[Messwerte und Grenzen](../PROJECT_STATUS.md). Ohne Oszilloskop bleiben
+SCL-Frequenz und Anstiegszeiten unbestätigt. Bei 10 kΩ Pull-ups ist die
+Buskapazität im Fast Mode besonders kritisch.

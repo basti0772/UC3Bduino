@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — hardware I²C
+
+- Default Wire to polling TWI on PA09/PA10. Keep GPIO via the board menu.
+- Add bounded SDA recovery, 400 kHz target, combined reads, register diagnostics and read-only EEPROM benchmarks.
+- After verified DFU flash, check CDC on the same USB path for a launch-only disconnect (exit -2). Other failures still abort.
+- Empty TWI writes return 4. A combined read accepts 1–3 address bytes. See [migration notes](docs/WIRE.md).
+
 ## 0.10.0-dev — TFT_eSPI and optional SPI TX PDCA
 
 - Add a one-buffer PDCA reload queue and source-release tickets for zero-copy

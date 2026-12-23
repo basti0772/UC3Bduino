@@ -11,7 +11,12 @@ void setup()
     pinMode(LED_BUILTIN, OUTPUT);
     Wire.begin(); // Releases SDA/SCL; no START, no external transaction.
     check((bool)Wire);
-    Wire.setClock(400000UL); check(Wire.lastError() == 4);
+    Wire.setClock(400000UL);
+#if UC3B_WIRE_SOFTWARE
+    check(Wire.lastError() == 4);
+#else
+    check(Wire.lastError() == 0);
+#endif
     Wire.setClock(100000UL); check((bool)Wire);
     Wire.beginTransmission(0x78); check(Wire.endTransmission() == 4);
     Wire.beginTransmission(0x50);

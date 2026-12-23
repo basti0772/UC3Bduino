@@ -131,6 +131,12 @@ def validate(work, url):
         for symbol in ("usb_cdc_begin", "usb_boot_touch_lines", "uc3b_bootloader_prepare"):
             if symbol not in symbols:
                 raise RuntimeError(f"Empty sketch missing {symbol} at {mhz} MHz")
+    for backend in ("twi", "soft"):
+        for mhz in (12, 16):
+            for example in ("HardwareI2CScanner", "HardwareI2CEEPROMTest"):
+                fqbn = FQBN + f":osc0={mhz}MHz,wire={backend}"
+                run(cli + ["compile", "--fqbn", fqbn, str(sketch.parent / example)] + extra,
+                    f"{example}-{backend}-{mhz}")
     run(setup, "restore-manual")
     props = run(command + ["--show-properties=expanded"], "manual-properties")
     if "tools/AutoUpload.ps1" in props or "-DUC3BDUINO_FACTORY_DFU_GP31" in props:
