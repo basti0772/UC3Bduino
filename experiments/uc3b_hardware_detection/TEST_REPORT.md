@@ -1,6 +1,44 @@
-# Bench record — first automatic image
+# Bench record — AT32UC3B0256 revision I, 16 MHz
 
-**Blocked at CDC enumeration. No hardware detection result yet.**
+## Corrected automatic image — PASS on this fixture
+
+Windows, AVR32 GCC 4.3.2, authorized fixture USB IDs, `--legacy-auto`.
+Rebuilt HEX SHA-256 `4B70C122FA59ECE0AD64256652F67FD978B347394F5B6DB93C9ED0C9D606AF59`.
+ELF, BIN, HEX, symbol and layout checks passed for both builds.
+Text 10992 bytes (10796 without legacy touch), data 0, BSS 1488 including
+1024 stack reservation. Bench flash end exclusive 0x80004C98.
+
+After BOOT/RESET a fixed-clock diagnostic measured RTC.TOP=40. A 140-tick
+window could never complete. Setting TOP to maximum and clearing VAL gave
+15.7913–15.7929 MHz. The automatic image now initializes both registers.
+Run the host checks below and follow the README upload procedure. Then run
+
+```powershell
+./experiments/uc3b_hardware_detection/tests/serial.ps1 -Port COM9 -MHz 16 -Resets 3
+```
+
+All 17 commands passed. Windows initially reported an I/O error closing
+the disconnected port. The harness tolerates that only after RESET acknowledgment
+and still checks disappearance and return. Four consecutive sessions reported
+0x81EE403F, AT32UC3B0256 I, 256 KiB flash, 32 KiB inferred SRAM, stable
+15-byte UID, AUTO 16 MHz, PLL locked, nominal CPU and USB 48 MHz.
+
+| Resets | Startup estimate Hz | Live Hz | Board ms | PC ms |
+|---:|---:|---:|---:|---:|
+| 0 | 15781700 | 15789150 | 5007 | 5006 |
+| 1 | 15780500 | 15790833 | 5008 | 5009 |
+| 2 | 15780500 | 15790816 | 5004 | 5003 |
+| 3 | 15779300 | 15788566 | 5004 | 5004 |
+
+Post-test 1200 baud touch reached DFU 1.0.2. Identical application reflash,
+readback, COM9 return and another serial run with `-Resets 0` passed
+(5007 vs 5003 ms). Timing includes host and USB latency.
+Cold power cycle, independent frequency measurement, default build on silicon,
+other parts, 8/12 MHz hardware, EEPROM and stack high-water are NOT TESTED.
+
+## Historical baseline — 2307d72, superseded
+
+The first attempt stopped at CDC enumeration.
 Base 979cef1, Windows, AVR32 GCC 4.3.2. Follow [build instructions](README.md)
 with the fixture's authorized USB identity. Add `--legacy-auto` to reproduce
 the bench build. No crystal frequency flag. SHA-256 of tested HEX after rebuild
@@ -30,13 +68,5 @@ if ($LASTEXITCODE) { throw 'Compile failed' }
 & "$exp/build/logic.exe"
 ```
 
-The native tests use synthetic register values. Readback proves image transfer
-only. A startup guard, measurement failure, clock switch or USB initialization
-could all explain the failure. No stage has yet been isolated.
-
-Hold BOOT, pulse RESET, release BOOT. Confirm the same DFU target and
-protection before any further application upload. First log DID and raw
-RTC samples under the fixture's known 16 MHz clock. Then retry the automatic
-image and run the [serial checks](README.md#terminal). Repeat after a real
-power cycle. Verify factory DFU entry again before signing off. Do not
-reuse the 0256 upload profile on other parts.
+The native tests use synthetic register values. Do not reuse the 0256
+upload profile on other parts.

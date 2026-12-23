@@ -105,6 +105,14 @@ bool clock_detect(clock_info *info)
     if (!pm_ready(AVR32_PM_POSCSR_OSC0RDY_MASK)) return false;
     select_main(AVR32_PM_MCCTRL_MCSEL_OSC0);
     if (!rtc_ready()) return false;
+    /* Factory DFU left TOP=40 on the test board. Own the full counter
+     * before measuring 140 edges, including after a warm handoff. */
+    AVR32_RTC.ctrl = RTC_FLAGS & ~AVR32_RTC_CTRL_EN_MASK;
+    if (!rtc_ready()) return false;
+    AVR32_RTC.top = 0xffffffffUL;
+    if (!rtc_ready() || AVR32_RTC.top != 0xffffffffUL) return false;
+    AVR32_RTC.val = 0;
+    if (!rtc_ready()) return false;
     AVR32_RTC.ctrl = RTC_FLAGS | AVR32_RTC_CTRL_PCLR_MASK;
     if (!rtc_ready()) return false;
     for (i=0; i<5; ++i) if (!measure(&info->samples[i],1)) return false;

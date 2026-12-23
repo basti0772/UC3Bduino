@@ -27,6 +27,7 @@ function Get-DetectionReply([string]$Command) {
 $identity=$null
 for ($cycle=0; $cycle -le $Resets; $cycle++) {
     $serial=Open-DetectionPort
+    $resetAcknowledged=$false
     try {
         $banner=Read-DetectionBlock
         $banner | Where-Object { $_ -notlike 'Serial number:*' } | ForEach-Object { Write-Host $_ }
@@ -58,8 +59,15 @@ for ($cycle=0; $cycle -le $Resets; $cycle++) {
         if ([math]::Abs($end-$begin-$watch.ElapsedMilliseconds) -gt 50) { throw 'Timebase mismatch' }
         if ($cycle -lt $Resets) {
             if ((Get-DetectionReply 'SYST:RESET') -ne 'RESET') { throw 'No reset acknowledgment' }
+            $resetAcknowledged=$true
         }
-    } finally { $serial.Dispose() }
+    } finally {
+        try { $serial.Dispose() } catch [IO.IOException] {
+            # Windows may lose the handle between RESET and closing the port.
+            # The next checks still require physical disappearance and return.
+            if (!$resetAcknowledged) { throw }
+        }
+    }
     if ($cycle -lt $Resets) {
         $watch=[Diagnostics.Stopwatch]::StartNew()
         while ([IO.Ports.SerialPort]::GetPortNames() -contains $Port) {

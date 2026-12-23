@@ -1,7 +1,8 @@
 # UC3B hardware detection experiment
 
-Standalone bench firmware. **The first automatic image did not re-enumerate
-on the 16 MHz fixture. Do not deploy.** See [test record](TEST_REPORT.md).
+Standalone bench firmware. **Verified on AT32UC3B0256 revision I at 16 MHz
+after factory DFU and watchdog resets.** Other combinations and cold starts
+remain experimental. See [test record](TEST_REPORT.md).
 The Arduino core, device-specific uploader and production index are unchanged.
 The firmware does not access the EEPROM.
 
@@ -45,7 +46,10 @@ Revisions B/F/G have flash fuse errata. Never bypass these guards.
 1. Switch MCSEL to RCSYS, clear clock dividers, stop PLL0, configure OSC0
    crystal mode G3 with 16384 slow-clock startup cycles. Switch only after
    OSC0RDY. Use undivided PBA to avoid the RTC prescaler write erratum.
-2. Select RCSYS on RTC CTRL with PSEL=3 (/16), CLKEN and EN. Respect BUSY.
+2. Select RCSYS on RTC CTRL with PSEL=3 (/16) and CLKEN. Stop counting,
+   set TOP to 0xFFFFFFFF, zero VAL and enable with PCLR. Respect BUSY.
+   The factory loader left TOP at 40, too short for the measurement.
+   This experiment owns the RTC and discards previous timekeeping state.
    Use transitions of VAL, avoid the lowest prescaler and measure COUNT
    over 140 ticks, five times. Compute Hz as delta × 50 for nominal 112 kHz.
    Require all windows inside a single ±10% band and span ≤2% of mean.
