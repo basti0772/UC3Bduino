@@ -1,5 +1,7 @@
 # Third-party components and licensing
 
+The private staging builder downloads vendor media on the user's machine. See [component inventory and release blockers](TOOLCHAIN.md). Keep generated tools off public repositories, artifacts and caches.
+
 ## What is in this repository
 
 New source, assembly, linker script, build scripts, tests and documentation are

@@ -28,11 +28,19 @@ def index_url(assets, work):
     mirror.mkdir()
     meta = json.loads((assets / INDEX).read_bytes())
     platform = meta["packages"][0]["platforms"][0]
+    for tool in meta["packages"][0]["tools"]:
+        for system in tool["systems"]:
+            if system["url"].startswith("http://127.0.0.1:"):
+                shutil.copyfile(assets / system["archiveFileName"], mirror / system["archiveFileName"])
     name = platform["archiveFileName"]
     shutil.copyfile(assets / name, mirror / name)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=mirror)
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         address = f"http://127.0.0.1:{server.server_port}"
+        for tool in meta["packages"][0]["tools"]:
+            for system in tool["systems"]:
+                if (mirror / system["archiveFileName"]).exists():
+                    system["url"] = address + "/" + system["archiveFileName"]
         platform["url"] = f"{address}/{name}"
         (mirror / INDEX).write_text(json.dumps(meta), encoding="utf-8")
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -44,7 +52,7 @@ def index_url(assets, work):
             thread.join()
 
 
-def validate(work, url):
+def validate(work, url, staged):
     data = work / "data"
     config = work / "cli.yaml"
     settings = {"directories": {"data": str(data), "user": str(work / "sketchbook"),
@@ -52,6 +60,16 @@ def validate(work, url):
                 "build_cache": {"path": str(work / "cache")}}
     config.write_text(json.dumps(settings), encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if not k.startswith("ARDUINO_")}
+
+    executable = shutil.which("arduino-cli")
+    if not executable:
+        raise RuntimeError("Arduino CLI required")
+    if staged:
+        win = Path(env["SYSTEMROOT"])
+        env["PATH"] = os.pathsep.join(map(str, (win, win / "System32", win / "System32/WindowsPowerShell/v1.0")))
+        for key in list(env):
+            if key.startswith(("AVR32", "UC3B", "GCC_", "COMPILER_", "LIBRARY_", "CPATH", "C_INCLUDE", "CPLUS_INCLUDE")):
+                del env[key]
 
     def run(args, name):
         with (work / (name + ".log")).open("w", encoding="utf-8") as log:
@@ -62,9 +80,35 @@ def validate(work, url):
         print(f"PASS {name}", flush=True)
         return output
 
-    cli = ["arduino-cli", "--config-file", str(config)]
+    cli = [executable, "--config-file", str(config)]
     extra = ["--additional-urls", url]
     run(cli + ["core", "update-index"] + extra, "index")
+    if staged:
+        # Only mutate the disposable loopback mirror. Keep the candidate intact.
+        mirror = work / "mirror"
+        run(cli + ["core", "install", "uc3bduino:avr32@0.10.0-rc4"] + extra, "baseline")
+        platform = json.loads((mirror / INDEX).read_bytes())["packages"][0]["platforms"][0]
+        damaged = mirror / platform["archiveFileName"]
+        original = damaged.read_bytes()
+        damaged.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+        try:
+            bad = subprocess.run(cli + ["core", "install", f"uc3bduino:avr32@{VERSION}"] + extra,
+                                 env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=450)
+            (work / "corrupt.log").write_bytes(bad.stdout)
+            if not bad.returncode or b"checksum" not in bad.stdout.lower():
+                raise RuntimeError(bad.stdout[-800:])
+            print("PASS checksum rejection", flush=True)
+        finally:
+            damaged.write_bytes(original)
+        if not (data / "packages/uc3bduino/hardware/avr32/0.10.0-rc4").is_dir():
+            raise RuntimeError("Failed update removed prior installation")
+        run(cli + ["core", "upgrade", "uc3bduino:avr32"] + extra, "upgrade")
+        candidate = data / "packages/uc3bduino/hardware/avr32" / VERSION
+        if not candidate.is_dir():
+            raise RuntimeError("Missing updated platform")
+        run(cli + ["core", "uninstall", "uc3bduino:avr32"] + extra, "uninstall")
+        if candidate.exists():
+            raise RuntimeError("Uninstall failed")
     run(cli + ["core", "install", f"uc3bduino:avr32@{VERSION}"] + extra, "install")
     if FQBN not in run(cli + ["board", "listall", "UC3Bduino"] + extra, "board-list"):
         raise RuntimeError("Installed board missing")
@@ -75,10 +119,22 @@ def validate(work, url):
         raise RuntimeError("Installed archive checksum mismatch")
     installed = data / "packages/uc3bduino/hardware/avr32" / VERSION
     powershell = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"]
-    tool = work / "external-dfu/dfu-programmer.exe"
-    env.pop("UC3B_DFU_TOOL_PATH", None)
-    run(powershell + [str(installed / "tools/setup-boards-manager.ps1"),
-                      "-DfuInstallDirectory", str(tool.parent)], "compiler-setup")
+    if staged:
+        tools = data / "packages/uc3bduino/tools"
+        gcc = tools / "avr32-toolchain/4.3.2-atmel1/bin/avr32-gcc.exe"
+        tool = tools / "dfu-programmer/1.1.0/dfu-programmer.exe"
+        if "4.3.2" not in run([str(gcc), "--version"], "runtime-gcc"):
+            raise RuntimeError("Incorrect runtime compiler")
+        for dep in meta["tools"]:
+            system = dep["systems"][0]
+            cached = work / "downloads/packages" / system["archiveFileName"]
+            if hashlib.sha256(cached.read_bytes()).hexdigest() != system["checksum"].split(":")[1]:
+                raise RuntimeError("Incorrect tool archive")
+    else:
+        tool = work / "external-dfu/dfu-programmer.exe"
+        env.pop("UC3B_DFU_TOOL_PATH", None)
+        run(powershell + [str(installed / "tools/setup-boards-manager.ps1"),
+                          "-DfuInstallDirectory", str(tool.parent)], "compiler-setup")
     if "dfu-programmer 1.1.0" not in run([str(tool), "--version"], "dfu-version"):
         raise RuntimeError("Unexpected installed DFU version")
     sketches = sorted(p.parent for p in (installed / "libraries").glob("*/examples/*/*.ino")
@@ -94,6 +150,8 @@ def validate(work, url):
             build = work / "build" / label
             run(cli + ["compile", "--fqbn", board, "--build-path", str(build), str(sketch)] + extra, label)
             flags = (build / "compile_commands.json").read_text(encoding="utf-8")
+            if staged and gcc.parent.as_posix().lower() not in flags.replace("\\", "/").replace("//", "/").lower():
+                raise RuntimeError("Compiler not resolved from installed tools")
             for macro in ("F_CPU", "UC3B_OSC0_HZ"):
                 if f"-D{macro}={mhz}000000L" not in flags:
                     raise RuntimeError(f"{board}: incorrect {macro}")
@@ -127,11 +185,16 @@ def validate(work, url):
                          "-DUC3BDUINO_FACTORY_DFU_GP31=1", f"-DUC3B_OSC0_HZ={mhz}000000L"):
             if expected not in props:
                 raise RuntimeError(f"Missing {expected} for {mhz} MHz")
-        run(command, f"auto-compile-{mhz}")
+        auto = work / "build" / f"auto-{mhz}"
+        run(command + ["--build-path", str(auto)], f"auto-compile-{mhz}")
+        run([sys.executable, str(ROOT / "tests/verify_firmware.py"), str(auto),
+             "--basename", "AutoFlashTest.ino"], f"auto-{mhz}-layout")
         # A sketch without SerialUSB calls must still accept the next upload.
         build = work / "build" / f"empty-auto-{mhz}"
         run(cli + ["compile", "--fqbn", FQBN + f":osc0={mhz}MHz", "--build-path", str(build),
                    str(sketch.parent / "ArduinoMinimal")] + extra, f"empty-auto-{mhz}")
+        run([sys.executable, str(ROOT / "tests/verify_firmware.py"), str(build),
+             "--basename", "ArduinoMinimal.ino"], f"empty-{mhz}-layout")
         lines = (build / "ArduinoMinimal.ino.map").read_text(errors="replace").splitlines()
         symbols = {line.split()[-1] for line in lines if line.lstrip().startswith("0x8000")}
         for symbol in ("usb_cdc_begin", "usb_boot_touch_lines", "uc3b_bootloader_prepare"):
@@ -141,8 +204,12 @@ def validate(work, url):
         for mhz in (12, 16):
             for example in ("HardwareI2CScanner", "HardwareI2CEEPROMTest"):
                 fqbn = FQBN + f":osc0={mhz}MHz,wire={backend}"
-                run(cli + ["compile", "--fqbn", fqbn, str(sketch.parent / example)] + extra,
-                    f"{example}-{backend}-{mhz}")
+                label = f"{example}-{backend}-{mhz}"
+                build = work / "build" / label
+                run(cli + ["compile", "--fqbn", fqbn, "--build-path", str(build),
+                           str(sketch.parent / example)] + extra, label)
+                run([sys.executable, str(ROOT / "tests/verify_firmware.py"), str(build),
+                     "--basename", example + ".ino"], label + "-layout")
     run(setup, "restore-manual")
     props = run(command + ["--show-properties=expanded"], "manual-properties")
     if "tools/AutoUpload.ps1" in props or "-DUC3BDUINO_FACTORY_DFU_GP31" in props:
@@ -152,12 +219,15 @@ def validate(work, url):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--staged", action="store_true")
     parser.add_argument("work", type=Path, help="New isolated test directory")
     parser.add_argument("--local-assets", type=Path, help="Serve a local preview of the release archive")
     args = parser.parse_args()
+    if args.staged and not args.local_assets:
+        parser.error("--staged requires --local-assets")
     if VERSION.endswith("-dev") and not args.local_assets:
         parser.error("Use --local-assets with a development preview")
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
     with index_url(args.local_assets, work) as url:
-        validate(work, url)
+        validate(work, url, args.staged)

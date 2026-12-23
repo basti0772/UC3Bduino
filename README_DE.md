@@ -10,7 +10,17 @@ oder **16 MHz** an OSC0. Andere UC3-Modelle sind nicht freigegeben.
 | Stand | Inhalt |
 |---|---|
 | Boardverwalter **0.10.0-rc4** | Veröffentlichter Release-Kandidat mit Hardware-I²C, Display-Bibliothek und optionalem Auto-Upload |
-| Quellcode **0.11.0-dev** | Unveröffentlichter Integrationsstand mit experimenteller SD-Lesebibliothek und Pakettests |
+| Quellcode **0.11.0-rc1** | Unveröffentlichter Integrationsstand mit experimenteller SD-Lesebibliothek und Pakettests |
+
+## Privater Boardverwalter-Test · 0.11.0-rc1
+
+[Lokalen Testindex vorbereiten](docs/INSTALL_ARDUINO_WINDOWS.md). Dafür werden
+Python und unshield benötigt. Das Skript bezieht die Originalpakete und
+prüft die Prüfsummen. Eine vorhandene AVR32-Installation ist entbehrlich.
+Danach in der IDE die lokale URL eintragen, UC3Bduino installieren, Board und
+Quarz wählen und Blink kompilieren. WinUSB und optionale USB-Kennungen bleiben
+lokale Schritte. Die [Lizenzprüfung](docs/TOOLCHAIN.md) für die Weitergabe
+ist offen. Die folgende öffentliche Anleitung gilt weiterhin für rc4.
 
 ## Installation und Blink
 

@@ -1,5 +1,11 @@
 # UC3Bduino project status
 
+## Stage 2 · 0.11.0-rc1 private staging
+
+Based on PR #14 (d3d77da). See [private installation](docs/INSTALL_ARDUINO_WINDOWS.md) and [tool review](docs/TOOLCHAIN.md). Windows x64 CLI testing covered isolated downloads, both crystals, corrupted core rejection, upgrade from rc4, removal and reinstall. No hardware commands. Production remains on rc4. Keep generated feeds private. Resolve exact source and license obligations, verify the IDE on a fresh VM and arrange separate board acceptance before promotion.
+
+## Stage 1 baseline
+
 **Integration 0.11.0-dev · Published 0.10.0-rc4 · Target AT32UC3B0256**
 
 The integration combines the rc4 core and the existing experimental

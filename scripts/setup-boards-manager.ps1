@@ -14,6 +14,11 @@ if ($PSBoundParameters.ContainsKey('UsbVendorId') -ne $PSBoundParameters.Contain
 if ($EnableLegacyAutoUpload -and ($LegacyDevice -ne 'AT32UC3B0256' -or -not $UsbVendorId)) {
     throw 'Auto-upload requires both USB IDs and -LegacyDevice AT32UC3B0256 with verified factory DFU 1.0.2.'
 }
+$toolsRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../../tools'))
+$bundled = Join-Path $toolsRoot 'avr32-toolchain/4.3.2-atmel1'
+$bundledDfu = Join-Path $toolsRoot 'dfu-programmer/1.1.0/dfu-programmer.exe'
+if (-not $ToolchainPath -and -not $env:AVR32_TOOLCHAIN_PATH -and (Test-Path "$bundled/bin/avr32-gcc.exe")) { $ToolchainPath = $bundled }
+if (-not $DfuToolPath -and -not $env:UC3B_DFU_TOOL_PATH -and (Test-Path $bundledDfu)) { $DfuToolPath = $bundledDfu }
 if (-not $ToolchainPath -and -not $env:AVR32_TOOLCHAIN_PATH -and -not (Get-Command avr32-gcc.exe -ErrorAction SilentlyContinue)) {
     $candidate = Join-Path ${env:ProgramFiles(x86)} 'Atmel/AVR Tools/AVR32 Toolchain'
     if (Test-Path -LiteralPath $candidate) { $ToolchainPath = $candidate }

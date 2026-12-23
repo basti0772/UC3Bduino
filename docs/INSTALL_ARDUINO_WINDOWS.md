@@ -1,4 +1,44 @@
-# UC3Bduino 0.10.0-rc4 unter Windows 11 x64
+# UC3Bduino unter Windows 11 x64
+
+## Private 0.11.0-rc1 staging on Windows x64
+
+The public feed remains on 0.10.0-rc4 with external tools. The following
+builds a private feed from original vendor downloads. Only use it if your
+terms permit local use. Keep the output private. No vendor setup program,
+driver installer or device command runs during staging.
+
+1. Install Arduino IDE 2.x. For preparing the feed use Python 3.11+ and a
+   trusted build of [unshield](https://github.com/twogood/unshield) with
+   its required host libraries. Neither AVR32 GCC nor Atmel Studio is needed.
+2. From the repository root in PowerShell, use a new directory each time.
+   Replace the extractor path with your own.
+
+```powershell
+python scripts/stage-tools.py .scratch/feed --unshield C:/Tools/unshield.exe
+python -m http.server 8765 --bind 127.0.0.1 --directory .scratch/feed
+```
+
+3. While the server runs, use only
+   `http://127.0.0.1:8765/package_uc3bduino_index.json` for UC3Bduino in
+   Additional Boards Manager URLs. Remove the production URL from this test
+   profile to prevent duplicate indexes. Install UC3Bduino **0.11.0-rc1**.
+4. Select AT32UC3B0256 and the actual OSC0 crystal. Verify Blink. Manual
+   DFU needs WinUSB on the identified bootloader. Follow the board-specific
+   instructions below. Skip the external compiler setup for this feed.
+   Native CDC and automatic reset remain opt-in with authorized IDs.
+5. For a CLI-only test put Arduino CLI on PATH and run
+   `python scripts/test-boards-package.py ".scratch/clean test" --staged --local-assets .scratch/feed`.
+   It starts its own loopback server and uses a fresh directory. Internet
+   access is required for Arduino discovery tools and the previous core.
+   Use Ctrl+C to stop the manual server and restore the production URL
+   after testing. Keep the local feed available for reinstalls.
+
+If the Microchip archive is unavailable, supply `--disk C:/Media/Disk1`
+with the original data1.cab, data1.hdr and data2.cab. Every file must match
+the pinned hashes. A mismatch stops the build. Use a fresh output directory
+for retries. See [toolchain provenance](TOOLCHAIN.md) for publication limits.
+
+## Öffentliche Version 0.10.0-rc4
 
 Der Boardverwalter installiert die Plattform für den AT32UC3B0256 mit 12- oder 16-MHz-Quarz. Der AVR32-Compiler wird separat installiert. Das einmalige Setup in Schritt 4 richtet auch dfu-programmer 1.1.0 ein.
 

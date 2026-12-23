@@ -1,5 +1,15 @@
 # Test record
 
+## 0.11.0-rc1 staging
+
+Use the [local feed](INSTALL_ARDUINO_WINDOWS.md) and a fresh work directory with spaces.
+The staged run restricts PATH to Windows components, checks the tool archive digests,
+checks compile_commands.json against the installed compiler directory and verifies
+the layout of each firmware build. A corrupt mirror file must fail without removing
+rc4. The Windows workflow runs the full matrix on the staging branch and via
+manual dispatch. Hardware, IDE interaction and clean Windows 11 VM acceptance
+remain separate. No tool archive is uploaded by CI.
+
 ## Repository consolidation · 0.11.0-dev
 
 See [project status](../PROJECT_STATUS.md) for the historical physical evidence. The following integration checks use no board. Older stage entries below record conditions at their respective dates.

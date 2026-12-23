@@ -1,4 +1,4 @@
-name: Source package and host tests (no AVR32 compiler)
+name: UC3Bduino packaging, host tests and private staging
 on:
   push:
   pull_request:
@@ -43,3 +43,35 @@ jobs:
       - name: Assemble development source archive
         shell: powershell
         run: ./scripts/package-release.ps1
+  private-install:
+    # Private to this ephemeral runner. Never publish or cache generated tools.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/codex/boards-manager-toolchain')
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: 1.6.0
+      - name: Check out unshield 1.6.2
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: twogood/unshield
+          ref: 51de441ba6893f11026d4671ccef9e8e2a4634fa
+          path: .scratch/unshield
+          persist-credentials: false
+      - name: Build extractor and prepare private packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          vcpkg install zlib:x64-windows-static
+          cmake -S .scratch/unshield -B .scratch/out -A x64 -DBUILD_STATIC=ON -DUSE_OUR_OWN_MD5=ON -DCMAKE_POLICY_VERSION_MINIMUM=3.5 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static
+          cmake --build .scratch/out --config Release
+          $exe = Get-ChildItem .scratch/out -Recurse -Filter unshield.exe | Select-Object -First 1
+          if (!$exe) { throw 'unshield missing' }
+          python scripts/stage-tools.py .scratch/feed --unshield $exe.FullName
+      - name: CLI lifecycle, both clocks, firmware layout and upload preflight
+        run: python scripts/test-boards-package.py ".scratch/clean install" --staged --local-assets .scratch/feed

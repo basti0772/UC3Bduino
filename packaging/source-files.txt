@@ -131,6 +131,7 @@ scripts/installation-common.ps1
 scripts/package-release.ps1
 scripts/preprocess-arduino.ps1
 scripts/setup-boards-manager.ps1
+scripts/stage-tools.py
 scripts/smoke-test.ps1
 scripts/test-boards-package.py
 scripts/test-upload.ps1

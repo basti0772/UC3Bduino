@@ -11,7 +11,9 @@ crystal settings, and documentation that distinguishes builds from bench tests.
 After acceptance, reconcile the superseded open PRs with maintainers.
 Use the integrated main commit as the next development base.
 
-## 2. Reproducible Boards Manager tool installation — planned
+## 2. Reproducible Boards Manager tool installation — private rc1
+
+The private loopback feed works in isolated CLI testing. See [installation](docs/INSTALL_ARDUINO_WINDOWS.md). Remaining gates include source compliance, a fresh Windows IDE test and separate hardware acceptance.
 
 1. Establish provenance and redistribution terms for AVR32 GCC, Binutils,
    device headers, runtime components and dfu-programmer with its dependencies.

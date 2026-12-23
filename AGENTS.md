@@ -37,7 +37,7 @@ Use a focused `codex/` branch and a reviewable PR.
    List any new source files in `packaging/source-files.txt`.
 2. Run `python tests/check_package.py` and the checks in [TESTING](docs/TESTING.md).
    MSVC host tests require the x64 Native Tools prompt. The GitHub Actions
-   workflow runs on Windows without the target compiler.
+   host job runs without the target compiler. The private staging job downloads verified originals. Never publish or cache its outputs.
 3. For platform changes, test a fresh source install and isolated package
    preview with both clock profiles. Check SPI TX PDCA and the manual and
    opt-in USB recipes. Use `tests/verify_firmware.py` on firmware outputs.

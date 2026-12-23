@@ -11,7 +11,17 @@ outside the supported target set.
 | Distribution | Contents |
 |---|---|
 | Boards Manager **0.10.0-rc4** | Published release candidate with hardware Wire, display support and optional automatic upload |
-| Source **0.11.0-dev** | Unreleased integration with the experimental read-only SD library and packaging checks |
+| Source **0.11.0-rc1** | Unreleased integration with the experimental read-only SD library and packaging checks |
+
+## Private Boards Manager test · 0.11.0-rc1
+
+[Prepare a local feed](docs/INSTALL_ARDUINO_WINDOWS.md) from verified Microchip
+and dfu-programmer downloads. No prior AVR32 installation is required.
+The feed builder needs Python and unshield. Once prepared, add the loopback
+URL in IDE 2.x, install UC3Bduino, choose the board and crystal, then verify
+Blink. WinUSB and optional USB identity configuration remain local.
+Keep the feed private pending [distribution review](docs/TOOLCHAIN.md).
+The following public instructions still apply to rc4.
 
 ## Get Blink running
 

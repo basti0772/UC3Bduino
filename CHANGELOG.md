@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0-rc1 — private staging only
+
+- Build the UC3B0256 compiler subset and dfu-programmer from hash-pinned originals.
+- Resolve both Arduino dependencies at runtime and retain developer overrides.
+- Exercise a damaged update, upgrade, removal, reinstall and both oscillator profiles.
+- Leave the public rc4 feed and hardware protection logic intact.
+
 ## 0.11.0-dev — repository consolidation (unreleased)
 
 - Integrate the existing experimental UC3Bduino_SD 0.1.0 read-only library and ReadFile example.
