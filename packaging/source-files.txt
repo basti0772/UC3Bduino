@@ -3,6 +3,17 @@
 .gitignore
 AGENTS.md
 CHANGELOG.md
+experiments/uc3b_hardware_detection/.gitignore
+experiments/uc3b_hardware_detection/README.md
+experiments/uc3b_hardware_detection/TEST_REPORT.md
+experiments/uc3b_hardware_detection/build.py
+experiments/uc3b_hardware_detection/src/main.c
+experiments/uc3b_hardware_detection/src/uc3b_clock_detect.c
+experiments/uc3b_hardware_detection/src/uc3b_clock_detect.h
+experiments/uc3b_hardware_detection/src/uc3b_device_detect.c
+experiments/uc3b_hardware_detection/src/uc3b_device_detect.h
+experiments/uc3b_hardware_detection/tests/logic.c
+experiments/uc3b_hardware_detection/tests/serial.ps1
 LICENSE
 Makefile
 PROJECT_STATUS.md
