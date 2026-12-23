@@ -111,7 +111,14 @@ function Invoke-AutoUpload {
         }
         $now = @((Get-AutoUsbSnapshot) | Where-Object Dfu)
         if ($now.Count -ne 1 -or $now[0].Id -ne $dfu.Id -or $now[0].Location -ne $selected.Location) { throw 'DFU target changed; no erase performed.' }
-        Invoke-DfuUpload -Firmware $Firmware -ToolPath $tool -LegacyDevice $LegacyDevice -ExpectedTarget $target
+        try {
+            Invoke-DfuUpload -Firmware $Firmware -ToolPath $tool -LegacyDevice $LegacyDevice -ExpectedTarget $target
+        } catch {
+            # USB can disappear while dfu-programmer is completing launch.
+            # Only after verified flash, require the same physical CDC path below.
+            if ($_.Exception.Data['DfuStep'] -ne 'launch' -or $_.Exception.Data['ExitCode'] -ne -2) { throw }
+            Write-Warning 'DFU launch returned -2 after readback. Checking for application CDC on the same USB port.'
+        }
         Write-Host '[PASS] Firmware uploaded with readback; application launch requested'
         $application = Wait-AutoCondition {
             $snapshot = @(Get-AutoUsbSnapshot)

@@ -1,12 +1,11 @@
 # Architecture direction
 
-**Stage 10 – Wire / software I2C**
+**Stage 10 – Wire / hardware TWI**
 
-Core `Wire.h/.cpp` uses `uc3b_i2c.c` plus a GPIO adapter to implement a synchronous
-foreground master. Output-enable aliases emulate open drain without ever driving
-HIGH. CPU COUNT bounds timing, stretching and failures; interrupts remain enabled.
-The native legacy TWI controller is not used. See [WIRE](WIRE.md) for the
-automatic-STOP constraint, API semantics, timing limits and validation boundaries.
+Core `Wire.h/.cpp` buffers transfers for `uc3b_i2c.c`. Hardware TWI is
+the default. The software option uses GPIO output-enable aliases for open
+drain. Both implementations run synchronously in foreground code.
+See [WIRE](WIRE.md) for transfer semantics and interrupt latency.
 
 The SPI API is in core `SPI.h/.cpp`, using `src/hal/uc3b_spi.c` and its separate
 register adapter. It is a synchronous foreground master: PBA-derived divider,

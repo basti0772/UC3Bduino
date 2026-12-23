@@ -42,9 +42,7 @@ flash readback. The factory bootloader was not replaced.
 
 This successful retry does not establish an I2C cause or resolve the intermittent
 CDC-open/USB cold-reconnect issue, especially across USB topologies. No cold-start
-or prolonged port-reopening test was performed. Native TWI offload and external
-I2C acceptance remain separate future work; see [WIRE](WIRE.md) for the supported
-subset, timing bounds and required wiring.
+or prolonged port-reopening test was performed. That historical result predates hardware TWI. See [current tests](../PROJECT_STATUS.md) and [Wire](WIRE.md).
 
 ## Stage 9 — SPI
 

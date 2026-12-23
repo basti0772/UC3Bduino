@@ -10,13 +10,12 @@ void loop()
 {
     unsigned int found = 0;
     for (uint8_t address = 8; address <= 0x77; ++address) {
-        Wire.beginTransmission(address);
-        uint8_t status = Wire.endTransmission(); // Address only; no dummy data write.
-        if (status == 0) {
+        if (Wire.requestFrom(address, 1) == 1) {
+            Wire.read(); // Read probe can consume a byte from the selected device.
             ++found;
             if (SerialUSB) { SerialUSB.print("I2C address (decimal): "); SerialUSB.println(address); }
-        } else if (status != 2) {
-            if (SerialUSB) { SerialUSB.print("I2C bus/error: "); SerialUSB.println(status); }
+        } else if (Wire.lastError() != 2) {
+            if (SerialUSB) { SerialUSB.print("I2C bus/error: "); SerialUSB.println(Wire.lastError()); }
             break; // Missing pull-ups or stuck bus is not 'no devices found'.
         }
     }

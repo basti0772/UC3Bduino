@@ -17,7 +17,7 @@ compiler.size.cmd.windows=avr32-size.exe
 
 # Same target, section, freestanding and diagnostic policy as the bare-metal build.
 compiler.target.flags=-mpart={build.mcu} -mno-relax
-compiler.common.flags={compiler.target.flags} -Os -g -ffreestanding -fno-builtin -fno-common -ffunction-sections -fdata-sections -muse-rodata-section -Wall -Wextra -Werror
+compiler.common.flags={build.wire_flags} {compiler.target.flags} -Os -g -ffreestanding -fno-builtin -fno-common -ffunction-sections -fdata-sections -muse-rodata-section -Wall -Wextra -Werror
 compiler.c.flags={compiler.common.flags} -std=c99 -fms-extensions
 compiler.cpp.flags={compiler.common.flags} -std=c++98 -fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit
 compiler.S.flags={compiler.target.flags} -g -x assembler-with-cpp

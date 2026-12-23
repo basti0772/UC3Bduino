@@ -223,6 +223,7 @@ function Invoke-DfuUpload([string]$Firmware, [string]$ToolPath, [string]$LegacyD
             try { Write-Host (Invoke-DfuCommand $tool $commandArgs).Trim() }
             catch {
                 $failure = New-Object Exception("DFU $step failed. No later upload step will run. $($_.Exception.Message)", $_.Exception)
+                $failure.Data['DfuStep'] = $step
                 if ($_.Exception.Data.Contains('ExitCode')) { $failure.Data['ExitCode'] = $_.Exception.Data['ExitCode'] }
                 throw $failure
             }

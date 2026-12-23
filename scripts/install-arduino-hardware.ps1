@@ -106,6 +106,8 @@ try {
     $shared = @(
         @{ Source = 'scripts/preprocess-arduino.ps1'; Target = 'tools/preprocess-arduino.ps1' },
         @{ Source = 'scripts/installation-common.ps1'; Target = 'tools/installation-common.ps1' },
+        @{ Source = 'src/hal/uc3b_i2c_soft.h'; Target = 'cores/uc3bduino/hal/uc3b_i2c_soft.h' },
+        @{ Source = 'src/hal/uc3b_i2c_soft.inc'; Target = 'cores/uc3bduino/hal/uc3b_i2c_soft.inc' },
         @{ Source = 'src/hal/uc3b_i2c.c'; Target = 'cores/uc3bduino/hal/uc3b_i2c.c' },
         @{ Source = 'src/hal/uc3b_i2c.h'; Target = 'cores/uc3bduino/hal/uc3b_i2c.h' },
         @{ Source = 'src/hal/uc3b_i2c_hw.h'; Target = 'cores/uc3bduino/hal/uc3b_i2c_hw.h' },

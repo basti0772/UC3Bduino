@@ -49,9 +49,9 @@ These preserve all existing logical indices. SPI uses peripheral function A on
 the three bus pads; SS is ordinary GPIO. Internal loopback passed, but connector
 routing and external SPI devices remain untested. See [SPI](SPI.md).
 
-Stage 10 adds logical SDA=14/PA10 and SCL=15/PA09 for a GPIO software I2C master.
-It requires external pull-ups and does not use native TWI. Existing pin indices
-stay unchanged; no external I2C hardware has been validated. See [WIRE](WIRE.md).
+Wire uses SDA=14/PA10 and SCL=15/PA09, function A for TWI or GPIO for
+software I²C. Use external pull-ups. These pads cannot simultaneously serve
+SPI NPCS3 and NPCS2 respectively. See [WIRE](WIRE.md).
 
 USB VID/PID defaults remain zero: SerialUSB stays disabled/detached until an
 explicit local identity is configured. Local hardware-test IDs are not product

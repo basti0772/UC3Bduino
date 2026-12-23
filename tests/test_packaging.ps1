@@ -160,6 +160,9 @@ class Fixture {
     [void](Run-Script 'scripts/install.ps1' $autoArgs)
     $autoPlatform = Join-Path $autoBook 'hardware/uc3bduino/avr32'
     $autoProps = Read-Uc3Properties (Join-Path $autoPlatform 'boards.local.txt')
+    foreach ($file in 'uc3b_i2c_soft.h','uc3b_i2c_soft.inc','uc3b_i2c_hw.h') {
+        Assert (Test-Path -LiteralPath (Join-Path $autoPlatform "cores/uc3bduino/hal/$file")) "Wire driver $file installed"
+    }
     $touchFlags = $autoProps['uc3b0256.menu.osc0.12MHz.build.extra_flags']
     Assert ($touchFlags -match 'USB_AUTO_UPLOAD=1' -and $touchFlags -match 'FACTORY_DFU_GP31=1' -and $autoProps['uc3b0256.build.extra_flags'] -notmatch 'USB_AUTO_UPLOAD|FACTORY_DFU_GP31') 'legacy opt-in is scoped to crystal menus'
     Assert ($autoProps['uc3b0256.menu.osc0.16MHz.build.extra_flags'] -eq $touchFlags -and $autoProps['uc3b0256.menu.osc0.16MHz.upload.tool.default'] -eq 'uc3bauto') '16 MHz uses the same protected auto uploader'

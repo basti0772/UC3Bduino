@@ -22,7 +22,7 @@ const Uc3bPinDescription uc3b_pin_map[NUM_DIGITAL_PINS] = {
     PIN(0, 29), PIN(0, 28), PIN(0, 17),
 #endif
     PIN(0, 16), /* Software SS remains PA16 on both routes. */
-    PIN(0, 10), PIN(0, 9) /* SDA, SCL: open-drain GPIO software master. */
+    PIN(0, 10), PIN(0, 9) /* SDA, SCL: hardware TWI, function A. */
 };
 #undef PIN
 #undef ADC_CHANNEL

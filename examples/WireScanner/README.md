@@ -1,10 +1,7 @@
-# Wire scanner (software I2C)
+# WireScanner
 
-Requires appropriate external pull-ups and compatible device voltage on
-PA09/SCL and PA10/SDA. Scans only unicast addresses 0x08–0x77 using genuine
-address-only writes, never a dummy data byte. CDC prints addresses in decimal.
-Check attached devices' probe behavior before scanning. Bus faults/timeouts
-stop the scan and are reported separately from an address NACK.
-
-This example is compile-tested; no external I2C device was available for testing.
-See `docs/WIRE.md` for the software backend, timing and compatibility limits.
+Scans 7-bit addresses 0x08–0x77 on hardware TWI (SCL PA09, SDA PA10).
+Use external pull-ups and check that attached devices tolerate single-byte reads.
+A successful probe consumes one byte, which can advance a device pointer or FIFO.
+CDC prints addresses in decimal. Bus faults and timeouts stop the scan.
+See [Wire](../../docs/WIRE.md) for hardware setup and validation.

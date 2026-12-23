@@ -5,8 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #define WIRE_BUFFER_LENGTH 32
-/* Foreground single-master subset. GPIO software I2C, not native TWI or Stream.
- * Use the global Wire object; no slave callbacks/global constructors.
+/* Foreground hardware TWI master. endTransmission(false) queues 1..3 internal
+ * address bytes for a same-device requestFrom(..., true).
  */
 class TwoWire {
 public:
@@ -35,7 +35,7 @@ public:
 private:
     uint8_t tx_[WIRE_BUFFER_LENGTH], rx_[WIRE_BUFFER_LENGTH];
     uint8_t tx_size_, rx_size_, rx_index_, address_, error_;
-    bool transmitting_, overflow_;
+    bool transmitting_, overflow_, prefix_pending_;
 };
 extern TwoWire Wire;
 #endif
