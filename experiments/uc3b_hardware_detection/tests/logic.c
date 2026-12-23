@@ -16,7 +16,7 @@ int main(void)
         uint32_t did = (ids[i]<<12) | 0x8000003fUL;
         device_decode(&d,did,code[i/2]);
         assert(d.consistent && d.flash==(64u<<(i/2)) && d.ram==ram[i/2]);
-        assert(d.model[8]=='0'+(i&1) && d.revision=='I');
+        assert(d.model[8]==((i&1) ? '1' : '0') && d.revision=='I');
         device_decode(&d,did,4);
         assert(!d.consistent && !d.ram && !d.flash);
     }
