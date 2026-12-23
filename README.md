@@ -1,13 +1,13 @@
 # UC3Bduino
 
-**UC3Bduino hardware TWI development branch based on 0.10.0-rc3 for Arduino IDE 2.x on Windows x64.** Arduino-compatible core for
+**UC3Bduino 0.10.0-rc4 for Arduino IDE 2.x on Windows x64.** Arduino-compatible core for
 **AT32UC3B0256**. Stable FQBN: **`uc3bduino:avr32:uc3b0256`**.
 Physical DFU upload, red LED blinking, USB CDC enumeration and CDC transmission
 have passed on the AT32UC3B0256 / 12 MHz reference board. Repeated automatic
 upload cycles passed on revision I; Arduino IDE GUI acceptance remains pending.
 SPI internal loopback and the reference ILI9341 display passed. The optional
 TFT_eSPI/PDCA port and its measured results are in [SPI DMA](docs/SPI_DMA.md).
-This branch defaults to hardware TWI for Wire. The published rc3 archive still uses software I²C.
+Wire defaults to hardware TWI. Software GPIO remains available in the board menu.
 Preserve the factory DFU bootloader.
 
 Select **Werkzeuge → Quarzfrequenz** in Arduino
@@ -84,7 +84,7 @@ TX-DMA APIs, benchmarks and development installation are in [SPI DMA](docs/SPI_D
 
 ## Wire / hardware I²C
 
-Install this source branch to use **Tools → Wire (I2C)**. Select Hardware TWI
+Install 0.10.0-rc4 or later to use **Tools → Wire (I2C)**. Select Hardware TWI
 (default) or Software GPIO. Use external pull-ups on SDA=PA10 and SCL=PA09.
 Do not assign SPI NPCS2/3 to the same pins. For register reads, send a
 one-to-three-byte prefix with `endTransmission(false)` then call `requestFrom`

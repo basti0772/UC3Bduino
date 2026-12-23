@@ -1,7 +1,6 @@
 # Hardware TWI development status
 
-This branch builds on the Boards Manager rc3 source. It changes no index or
-published archive. Use the source installer and select the fitted crystal.
+Version 0.10.0-rc4 includes hardware TWI. Select the fitted crystal.
 [Wire setup and limitations](docs/WIRE.md) cover the menu, pin conflicts
 and the differences from the old API.
 

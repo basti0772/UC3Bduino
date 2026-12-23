@@ -27,7 +27,7 @@ PA09 und PA10 dürfen nicht gleichzeitig als SPI-NPCS2 bzw. NPCS3 dienen.
 
 ## Auswahl und Migration
 
-Im Sketchbook-Installer dieses Branches unter **Werkzeuge → Wire (I2C)**
+Ab 0.10.0-rc4 unter **Werkzeuge → Wire (I2C)**
 Hardware TWI (Standard) oder Software GPIO wählen. CLI-Beispiele
 `uc3bduino:avr32:uc3b0256:osc0=16MHz,wire=twi` und
 `uc3bduino:avr32:uc3b0256:osc0=12MHz,wire=soft`. Im GPIO-Modus

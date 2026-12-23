@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — hardware I²C
+## 0.10.0-rc4 — hardware I²C
 
 - Default Wire to polling TWI on PA09/PA10. Keep GPIO via the board menu.
 - Add bounded SDA recovery, 400 kHz target, combined reads, register diagnostics and read-only EEPROM benchmarks.

@@ -1,23 +1,25 @@
-# UC3Bduino 0.10.0-rc3 unter Windows 11 x64
+# UC3Bduino 0.10.0-rc4 unter Windows 11 x64
 
 Der Boardverwalter installiert die Plattform für den AT32UC3B0256 mit 12- oder 16-MHz-Quarz. Der AVR32-Compiler wird separat installiert. Das einmalige Setup in Schritt 4 richtet auch dfu-programmer 1.1.0 ein.
+
+Unter **Werkzeuge → Wire (I2C)** ist Hardware TWI voreingestellt. Für den bisherigen GPIO-Treiber wähle Software GPIO. Beachte die [Hinweise zu Adressproben und Repeated START](WIRE.md). Nach einem Update das lokale Toolchain- und USB-Setup für die neue Version erneut ausführen.
 
 1. Installiere [Arduino IDE 2.x](https://www.arduino.cc/en/software/). Öffne **Datei → Voreinstellungen → Zusätzliche Boardverwalter-URLs** und füge folgende URL ein.
 
    `https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json`
 
-2. Suche im Boardverwalter nach **UC3Bduino**, wähle **0.10.0-rc3** und klicke auf **Installieren**. Wähle unter **Werkzeuge → Board → UC3Bduino** das Board **UC3Bduino AT32UC3B0256**. Der FQBN lautet `uc3bduino:avr32:uc3b0256`. Bei einer früheren Sketchbook-Installation verschiebe deren Verzeichnis `hardware/uc3bduino/avr32` zur Sicherung aus dem Sketchbook und starte die IDE neu. So verwendet die IDE den Boards-Manager-Core.
+2. Suche im Boardverwalter nach **UC3Bduino**, wähle **0.10.0-rc4** und klicke auf **Installieren**. Wähle unter **Werkzeuge → Board → UC3Bduino** das Board **UC3Bduino AT32UC3B0256**. Der FQBN lautet `uc3bduino:avr32:uc3b0256`. Bei einer früheren Sketchbook-Installation verschiebe deren Verzeichnis `hardware/uc3bduino/avr32` zur Sicherung aus dem Sketchbook und starte die IDE neu. So verwendet die IDE den Boards-Manager-Core.
 
 3. Installiere die vollständige **AVR32 GNU Toolchain für Windows** mit Geräteheadern und Binutils. Getestet ist AVR32 GCC/G++ 4.3.2 mit Binutils 2.19.20081016. Microchip führt den [Windows-Installer 2.4.2](https://ww1.microchip.com/downloads/archive/avr32-gnu-toolchain-2.4.2-setup.exe) im [Herstellerarchiv](https://www.microchip.com/en-us/tools-resources/archives/avr-sam-mcus). Die exakte Herkunft des hier geprüften Legacy-Installers ist offen. Daher wird die Toolchain extern bezogen. Für den RC ist die Prüfung der lokalen Installation unten maßgeblich.
 
 4. Schließe die IDE. Führe die folgenden Befehle in PowerShell aus. Bei abweichendem Arduino-Datenverzeichnis passe die erste Zeile an. Das Skript erkennt den Compiler über die Variable `AVR32_TOOLCHAIN_PATH`, den Suchpfad oder den Atmel-Standardordner. Bei eigener Installation übergib zusätzlich `-ToolchainPath` mit dem vollständigen Pfad zum installierten AVR32-Verzeichnis. Die Einrichtung prüft gcc/g++, ucr1 und die Binutils und speichert die ermittelten Pfade für diese Plattformversion. Für DFU erkennt es UC3B_DFU_TOOL_PATH oder den Suchpfad. Beim ersten Start ohne vorhandenes Werkzeug lädt es das unveränderte Windows-x64-Archiv von dfu-programmer 1.1.0 vom Hersteller, prüft Größe und SHA-256 und entpackt es unter %LOCALAPPDATA%/UC3Bduino/tools. Eine vorhandene Installation lässt sich mit -DfuToolPath auswählen.
 
    ```powershell
-   $platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.10.0-rc3'
+   $platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.10.0-rc4'
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$platform/tools/setup-boards-manager.ps1"
    ```
 
-5. Öffne die IDE erneut. Wähle unter **Werkzeuge → Quarzfrequenz** den bestückten Quarz, **12 MHz (Standard)** oder **16 MHz**. Für die Arduino CLI lautet der 16-MHz-FQBN `uc3bduino:avr32:uc3b0256:osc0=16MHz`. Für den ersten Upload verwende den DFU-Modus. Unter **Datei → Beispiele → UC3BduinoExamples → Blink** klicke auf **Überprüfen**. In der ausführlichen Compiler-Ausgabe muss der Plattformpfad auf `packages/uc3bduino/hardware/avr32/0.10.0-rc3` enden.
+5. Öffne die IDE erneut. Wähle unter **Werkzeuge → Quarzfrequenz** den bestückten Quarz, **12 MHz (Standard)** oder **16 MHz**. Für die Arduino CLI lautet der 16-MHz-FQBN `uc3bduino:avr32:uc3b0256:osc0=16MHz`. Für den ersten Upload verwende den DFU-Modus. Unter **Datei → Beispiele → UC3BduinoExamples → Blink** klicke auf **Überprüfen**. In der ausführlichen Compiler-Ausgabe muss der Plattformpfad auf `packages/uc3bduino/hardware/avr32/0.10.0-rc4` enden.
 
 6. Prüfe die Chipmarkierung **AT32UC3B0256**. Beim bestätigten Referenzboard mit älterer Factory-DFU-Signatur wähle **Werkzeuge → DFU target identification → Confirmed AT32UC3B0256 marking (legacy DFU)**. Bei abweichender oder unklarer Markierung bleibt die automatische Signaturprüfung aktiv.
 

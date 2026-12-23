@@ -1,4 +1,12 @@
-# UC3Bduino 0.10.0-rc3
+# UC3Bduino 0.10.0-rc4
+
+Wire now defaults to hardware TWI (PA09 SCL, PA10 SDA). The board menu also offers Software GPIO.
+Hardware supports 100 and 400 kHz targets. Empty hardware writes return error 4.
+Use a one-to-three-byte prefix for combined reads. Read probes may consume a byte.
+See [Wire](WIRE.md) and [hardware results](../PROJECT_STATUS.md).
+Re-run the setup script for the new version and select the correct crystal.
+
+## Previous automatic upload support
 
 With auto-upload enabled, USB CDC starts before setup() even for empty sketches.
 Explicit SerialUSB.begin() keeps an existing connection. An empty 16 MHz
