@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UC3Bduino · Arduino for AVR32</title>
+<meta name="description" content="Install the AT32UC3B0256 Arduino core, identify your crystal and upload your first sketch on Windows.">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#122f37;background:#f8f8f2;font:17px/1.6 system-ui,sans-serif}
+main,nav,footer{max-width:1150px;margin:auto;padding:20px 5%}a{color:#006953;text-underline-offset:4px}nav,footer,.row{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}nav strong,footer strong{margin-right:auto}nav a{text-decoration:none}
+header{background:#102d35;color:white}header a{color:#a3f0d7}section{padding:42px 0;border-bottom:1px solid #ccd6cf}.grid{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}
+h1,h2,h3{line-height:1.1;letter-spacing:-.04em;margin:12px 0}h1{font-size:clamp(47px,7vw,86px)}h2{font-size:clamp(29px,4vw,43px)}h3{font-size:24px}small{font:bold 14px monospace;letter-spacing:.08em;color:#006953}
+.btn,button{display:inline-block;background:#03614f;color:white;font:600 16px system-ui;padding:13px 20px;text-decoration:none;border:0;border-radius:6px;cursor:pointer}
+.btn:hover,button:hover{background:#10343c}img{width:100%;display:block}input,pre{font:15px/1.6 monospace;padding:14px;border:1px solid #aac2b9;border-radius:6px;background:white;max-width:100%;overflow:auto}input{flex:1;min-width:170px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+li{margin:8px 0}code{overflow-wrap:anywhere}footer{font-size:15px} @media(max-width:800px){.grid{grid-template-columns:1fr;gap:24px}section{padding:32px 0}nav{font-size:15px}nav strong{width:100%}}
+</style>
+<header><nav><strong>UC3Bduino</strong><a href="#install">Install</a><a href="#boards">Boards</a><a href="#docs">Docs</a><a href="https://github.com/basti0772/UC3Bduino">GitHub ↗</a></nav></header>
+<main>
+<section class="grid"><div><small>AVR32 / WINDOWS X64 / 0.11.0-rc2</small>
+<h1>UC3Bduino</h1><p>Write Arduino sketches for the AT32UC3B0256. Compile with AVR32 GCC and upload over USB using the factory DFU bootloader.</p>
+<div class="row"><a class="btn" href="#install">Start with Blink ↓</a><a href="https://github.com/basti0772/UC3Bduino/releases/tag/v0.11.0-rc2">Downloads ↗</a></div></div>
+<a href="pins.svg"><img src="pins.svg" width="760" style="height:auto" alt="Reference pinout for both crystal profiles. Open full size."></a></section>
+<section id="install"><small>01 / QUICK START</small><h2>Install in Arduino IDE 2.x</h2>
+<p>Add this URL under File → Preferences → Additional Boards Manager URLs.</p>
+<div class="row"><input aria-label="Boards Manager URL" readonly id="url" value="https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json"><button id="copy">Copy URL</button><span role="status" id="msg"></span></div>
+<ol><li>Install UC3Bduino 0.11.0-rc2 in Boards Manager. Close the IDE. <a href="https://github.com/basti0772/UC3Bduino/blob/main/docs/INSTALLATION.md">Setup and fallback index</a></li>
+<li>Review the <a href="https://github.com/basti0772/UC3Bduino/blob/main/docs/DISTRIBUTION_LICENSES.md">tool terms</a>. Run in Windows PowerShell to fetch verified tools.</li></ol>
+<pre>$platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc2'
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "$platform/tools/Setup-UC3Bduino.ps1"</pre>
+<p>Restart the IDE. Choose UC3Bduino AT32UC3B0256 and the fitted crystal. Open UC3BduinoExamples → Blink and click Verify. Confirm WinUSB and board identity before <a href="https://github.com/basti0772/UC3Bduino/blob/main/docs/GETTING_STARTED.md">manual DFU upload</a>.</p></section>
+<section class="grid" id="boards"><div><small>02 / HARDWARE</small><h2>One Arduino target</h2><p>AT32UC3B0256 · 256 KiB flash · 32 KiB SRAM. The core runs at 12 or 16 MHz, with a 48 MHz USB clock. The onboard LED on PA23 is active low.</p>
+<div class="row"><a href="https://github.com/basti0772/UC3Bduino/blob/main/docs/PINOUT.md">Pinout</a><a href="https://github.com/basti0772/UC3Bduino/blob/main/docs/SUPPORTED_BOARDS.md">Other devices</a></div></div>
+<div><small>BENCH EXPERIMENT</small><h3>Detect the fitted crystal</h3><p>One standalone image identified both 12 and 16 MHz boards across three resets each. Build with your authorized USB IDs. 8 MHz remains untested on silicon.</p><a href="https://github.com/basti0772/UC3Bduino/tree/main/experiments/uc3b_hardware_detection">Source, SCPI and test data →</a></div></section>
+<section id="docs"><small>03 / RESOURCES</small><h2>From GPIO to displays</h2>
+<p>Try USB CDC, hardware I²C, SPI DMA and ILI9341. SD support is experimental and read-only.</p>
+<div class="row"><a href="https://github.com/basti0772/UC3Bduino/tree/main/examples">Sketches</a><a href="https://github.com/basti0772/UC3Bduino/tree/main/docs">Technical guides</a><a href="https://github.com/basti0772/UC3Bduino/blob/main/PROJECT_STATUS.md">Test status</a><a href="https://github.com/basti0772/UC3Bduino/blob/main/ROADMAP.md">Roadmap</a><a href="https://github.com/basti0772/UC3Bduino/blob/main/README_DE.md">Deutsch</a></div></section>
+</main><footer><strong>UC3Bduino · MIT</strong><a href="https://github.com/basti0772/UC3Bduino/releases">Releases</a><a href="https://github.com/basti0772/UC3Bduino/issues/new/choose">Report an issue</a></footer>
+<script>
+document.querySelector('#copy').onclick=async()=>{const u=document.querySelector('#url'),m=document.querySelector('#msg');try{await navigator.clipboard.writeText(u.value);m.textContent='Copied'}catch{u.focus();u.select();m.textContent='Press Ctrl+C to copy'}};
+</script></html>

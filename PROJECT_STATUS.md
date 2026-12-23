@@ -1,14 +1,17 @@
 # UC3Bduino project status
 
-## Stage 3 · 0.11.0-rc2 for review
+## 0.11.0-rc2 · Windows x64
 
-PR #14 → #15 → codex/public-release-011. The release branch contains
-the complete history. Review in order, preserving ancestry. The production
-index remains on boards-manager at rc4. The candidate contains source only,
-with [local setup](docs/INSTALL_ARDUINO_WINDOWS.md) and [license review](docs/DISTRIBUTION_LICENSES.md).
-Do not distribute generated tools. Validate a fresh Windows 11 IDE profile
-and request explicit approval before a release. See docs/TESTING.md in
-the repository for the acceptance record. The 16 MHz EEPROM board passed five automatic uploads, CDC and hardware TWI at both speeds. The prior SCPI application was restored. Physical 12 MHz and display/SD tests remain open for rc2.
+PRs #14, #15 and #16 form one cumulative history. Use the source-only
+core with verified [local setup](docs/INSTALL_ARDUINO_WINDOWS.md).
+See the [license review](docs/DISTRIBUTION_LICENSES.md) and [test record](docs/TESTING.md).
+The 16 MHz EEPROM fixture passed five uploads, CDC and hardware TWI at both speeds.
+Physical rc2 display and SD regression and a fresh Windows GUI session remain open.
+The separate [detector](https://github.com/basti0772/UC3Bduino/tree/main/experiments/uc3b_hardware_detection)
+passed on 12 and 16 MHz revision I fixtures using identical firmware.
+Arduino sketches still require the fitted crystal selection.
+
+## Historical milestones
 
 ## Stage 2 · 0.11.0-rc1 private staging
 

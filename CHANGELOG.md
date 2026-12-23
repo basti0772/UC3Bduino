@@ -1,5 +1,9 @@
 # Changelog
 
+## Standalone diagnostics and documentation (0.11.0-rc2)
+
+Added a runtime device and crystal probe, RTC handoff fix, dual-clock bench record, project site and installation guides. Arduino APIs and fixed profiles are unchanged.
+
 ## 0.11.0-rc2 — source-only candidate
 
 - Add per-user PowerShell setup with verified original downloads, raw Deflate extraction and offline reuse.

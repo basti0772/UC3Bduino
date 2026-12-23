@@ -1,5 +1,11 @@
 # UC3Bduino
 
+[![Release](https://img.shields.io/github/v/release/basti0772/UC3Bduino?include_prereleases)](https://github.com/basti0772/UC3Bduino/releases)
+[![CI](https://github.com/basti0772/UC3Bduino/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/basti0772/UC3Bduino/actions/workflows/build.yml)
+[![License](https://img.shields.io/badge/license-MIT-176960)](LICENSE)
+
+[Project site](https://basti0772.github.io/UC3Bduino/) · [Quick start](docs/GETTING_STARTED.md) · [Downloads](https://github.com/basti0772/UC3Bduino/releases) · [Report an issue](https://github.com/basti0772/UC3Bduino/issues/new/choose)
+
 [Deutsch](README_DE.md) · [Board and pins](docs/BOARD_REFERENCE.md) · [Test evidence](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
 
 UC3Bduino lets you build Arduino sketches for the **AT32UC3B0256** with the
@@ -10,8 +16,8 @@ outside the supported target set.
 
 ## Install with Boards Manager
 
-**0.10.0-rc4 is live.** **0.11.0-rc2** is a test candidate. The public
-index stays on rc4 until approval.
+Use **0.11.0-rc2** for assisted Windows setup. Keep **0.10.0-rc4** as a fallback.
+If rc2 is missing, refresh the index or use the [release index](docs/INSTALLATION.md).
 
 ```text
 https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json
@@ -19,7 +25,7 @@ https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3
 
 1. Install [Arduino IDE 2.x](https://www.arduino.cc/en/software/). In **File → Preferences**, add the URL above to Additional Boards Manager URLs.
 2. Install **UC3Bduino** in Boards Manager. For rc4 follow the [external AVR32 setup](docs/INSTALL_ARDUINO_WINDOWS.md).
-3. **Only for rc2 testing**, use the separate staging URL in place of the public one. After installing rc2 close the IDE and run the following in PowerShell. Setup verifies the original downloads and reuses local tools across upgrades. No Python required.
+3. After installing rc2 close the IDE and run the following in PowerShell. Setup verifies the original downloads and reuses local tools across upgrades. No Python required.
 
 ```powershell
 $platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc2'
@@ -64,6 +70,25 @@ An interrupted upload can leave the board in DFU. See the [setup commands](docs/
 and [automatic upload and recovery](docs/AUTO_UPLOAD.md). Default USB IDs are zero.
 The application will only enumerate as CDC with configured IDs.
 
+## Hardware detection
+
+The [standalone diagnostic](docs/HARDWARE_DETECTION.md) identifies the chip and OSC0
+before starting USB. The same image passed on 12 and 16 MHz hardware.
+The IDE selection still controls the sketch clock, memory map and upload target.
+
+![Logical signal map for both OSC0 configurations](site/pins.svg)
+
+| Status | Coverage |
+|---|---|
+| Hardware Tested | AT32UC3B0256, Blink, USB CDC, DFU, SPI/PDCA display path, hardware Wire, standalone 12/16 MHz detection on reference fixtures |
+| Build Tested | Bundled examples at both clocks, UART and ADC APIs |
+| Experimental | Read-only SD, TFT_eSPI compatibility, detector on other parts and 8 MHz |
+| Planned | Runtime clock selection across the Arduino core |
+| Not Supported | Other IDE targets, SD writes, bootloader replacement |
+
+See [hardware scope](docs/SUPPORTED_BOARDS.md), [test history](docs/TESTING.md)
+and [contribution guide](CONTRIBUTING.md) for precise limits.
+
 ## What the core provides
 
 | Area | API and examples | Evidence and limitations |
@@ -87,7 +112,7 @@ requires a separate compatible port.
 Use [the sketchbook installer](docs/INSTALL_WINDOWS.md) in a fresh sketchbook
 to test the development version. The board identifier is `uc3bduino:avr32:uc3b0256`.
 Append `:osc0=16MHz` for a 16 MHz board. A raw checkout alone lacks the
-assembled HAL and linker layout. Browse [examples](examples/), [bundled libraries](arduino/hardware/uc3bduino/avr32/libraries/),
+assembled HAL and linker layout. Try the [minimal USB SCPI sketch](experiments/USBSerialSCPI/USBSerialSCPI.ino) with configured USB IDs. Browse [examples](examples/), [bundled libraries](arduino/hardware/uc3bduino/avr32/libraries/),
 [architecture](docs/ARCHITECTURE.md), [packaging](docs/PACKAGING.md) and
 [troubleshooting](docs/TROUBLESHOOTING.md).
 

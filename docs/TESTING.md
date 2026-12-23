@@ -1,5 +1,9 @@
 # Test record
 
+## Publication verification
+
+On Windows the source-only rc2 ZIP (SHA-256 `280890e8b3fe56f0edabb4a0976fce7c1a6b74dc74bfbc6201236d14a0662822`) passed isolated CLI setup, damaged download rejection, rc4 upgrade, reinstall and offline reuse. All 60 layout checks passed. The separate USBSerialSCPI sketch compiled at both clocks. Local Clang ran 32 host cases. PowerShell passed 51 simulated DFU, 70 simulated automatic upload and 57 installer checks. See the [separate detector record](../experiments/uc3b_hardware_detection/TEST_REPORT.md). No new physical core upload or clean GUI session was performed for publication.
+
 ## 0.11.0-rc2 assisted setup and hardware
 
 Windows 11 Pro, Arduino IDE 2.3.11 detected, bundled Arduino CLI 1.6.0.

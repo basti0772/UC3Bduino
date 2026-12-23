@@ -1,14 +1,19 @@
 # UC3Bduino unter Windows 11 x64
 
-## 0.11.0-rc2 im Abnahmetest
+## 0.11.0-rc2
 
-Der öffentliche Index bietet weiterhin rc4 an. Für rc2 die separate Test-URL
-`http://127.0.0.1:8765/package_uc3bduino_index.json` mit laufendem lokalen
-Testserver in einem eigenen Profil verwenden. Für den Prüfer im entpackten
-Vorschauordner genügt `python -m http.server 8765 --bind 127.0.0.1`.
-Für das Setup selbst wird kein Python benötigt. Nie zwei UC3Bduino-Indizes
-gleichzeitig eintragen. Diese Anleitung gilt für den Quellcode-Core ohne
-mitgelieferte Binärwerkzeuge.
+Öffentlicher Index für den Boardverwalter
+
+```text
+https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json
+```
+
+Falls rc2 noch nicht aufgeführt ist, die Datei `package_uc3bduino_index.json`
+und das Core-ZIP aus dem [Release](https://github.com/basti0772/UC3Bduino/releases/tag/v0.11.0-rc2)
+prüfen. Für einen isolierten Test den Index im Downloadordner per
+`python -m http.server 8765 --bind 127.0.0.1` bereitstellen und ausschließlich
+`http://127.0.0.1:8765/package_uc3bduino_index.json` eintragen.
+Das Setup selbst benötigt kein Python. Für rc4 gilt die ältere Anleitung weiter unten.
 
 1. Arduino IDE 2.x installieren. Unter **Datei → Voreinstellungen** die
    zusätzliche Boardverwalter-URL eintragen. Im Boardverwalter UC3Bduino

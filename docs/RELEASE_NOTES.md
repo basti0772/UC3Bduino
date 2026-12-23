@@ -1,15 +1,35 @@
-# UC3Bduino 0.11.0-rc2 · candidate only
+# UC3Bduino 0.11.0-rc2 · release candidate
 
 Windows x64, Arduino IDE 2.x and AT32UC3B0256 with 12 or 16 MHz OSC0.
 Install the source core and run [PowerShell setup](INSTALL_ARDUINO_WINDOWS.md).
 The first run obtains verified originals. Subsequent installs reuse checked local
 tools. No Python, unshield, compiler installation or PATH changes are required.
-The production index remains on 0.10.0-rc4. Keep that version available for rollback.
+Select 0.10.0-rc4 for rollback and follow its external tool instructions.
 The 24 examples include hardware and software Wire options, SPI DMA and experimental
 read-only SD. No hardware API or upload protection changed. WinUSB, authorized USB
 IDs and automatic reset remain separate board-specific steps. Review the
 [distribution limits](DISTRIBUTION_LICENSES.md) and [notices](THIRD_PARTY_NOTICES.md).
-A fresh Windows 11 IDE test and explicit publication approval are still required.
+A fresh Windows 11 IDE graphical session remains unverified.
+
+## Changes since 0.10.0-rc4
+
+The Windows setup verifies original downloads and extracted files, reports missing
+tools before compiling and supports offline reuse. The source core adds the
+experimental read-only FAT16/32 library. Select the fitted crystal before compiling.
+The standalone [hardware detector](https://github.com/basti0772/UC3Bduino/tree/v0.11.0-rc2/experiments/uc3b_hardware_detection)
+fixes a short RTC period inherited from DFU. One image passed USB, 17 SCPI
+commands, three resets and repeat upload on both 12 and 16 MHz revision I boards.
+Build locally with authorized USB identifiers. No preconfigured firmware,
+compiler, driver or third-party binary is redistributed. 8 MHz hardware,
+other variants and cold starts remain unverified. These results do not
+enable automatic clock selection in Arduino.
+
+## First use
+
+Follow the [English quick start](https://github.com/basti0772/UC3Bduino/blob/v0.11.0-rc2/README.md)
+or Windows guide above. Run Setup from the installed platform so the matching
+tool manifest is present. Start with Blink and manual factory DFU. Do not
+change boot protection to bypass a failed upload check.
 
 ## Historical 0.10.0-rc4
 

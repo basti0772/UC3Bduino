@@ -44,7 +44,7 @@ jobs:
         shell: powershell
         run: ./scripts/package-release.ps1
   assisted-install:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/codex/public-release-011')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/public-release-011' || github.ref == 'refs/heads/codex/uc3b-hardware-detection'))
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -61,6 +61,16 @@ jobs:
           python tests/check_distribution.py .scratch/public
       - name: PowerShell setup, offline reuse and two-clock layout checks
         run: python scripts/test-boards-package.py ".scratch/clean install" --assisted --local-assets .scratch/public
+      - name: Verify detector ELF, boot boundary, BIN and HEX with synthetic USB IDs
+        run: python experiments/uc3b_hardware_detection/build.py --bin ".scratch/clean install/user tools/bin" --vid 65535 --pid 65534
+  detector-logic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - working-directory: experiments/uc3b_hardware_detection
+        run: |
+          cc -DDETECT_HOST -Wall -Wextra -Werror -Isrc tests/logic.c src/uc3b_device_detect.c src/uc3b_clock_detect.c -o /tmp/logic
+          /tmp/logic
   private-install:
     # Private to this ephemeral runner. Never publish or cache generated tools.
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/codex/boards-manager-toolchain')

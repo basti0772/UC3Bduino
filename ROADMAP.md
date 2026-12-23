@@ -1,13 +1,11 @@
 # UC3Bduino roadmap
 
-## Stage 3 · assisted rc2 acceptance
+1. Repeat the [Windows setup](docs/INSTALLATION.md) in a clean IDE GUI, verify Blink visually and test recovery.
+2. Test cold starts and 8 MHz detection. Record revisions and compare clock measurements to an external reference.
+3. Replace compile-time clock dependencies before considering an Auto menu. Retain the fixed profiles.
+4. Qualify new memory maps, pin routes and protected upload profiles per device. Keep SD read-only until write safety is tested.
 
-The source-only core and PowerShell setup supersede private tool ZIPs for
-public testing. Finish Windows 11 GUI acceptance, obtain release approval,
-verify the hosted core, then request approval for the feed switch. Keep
-the rc4 fallback and never upload tool caches. Review the [release checklist](docs/PACKAGING.md).
-
-[Status and hardware evidence](PROJECT_STATUS.md) · [Earlier stages](docs/ROADMAP.md)
+## Historical planning notes
 
 ## 1. Consolidation — in review
 

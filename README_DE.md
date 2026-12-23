@@ -9,8 +9,15 @@ oder **16 MHz** an OSC0. Andere UC3-Modelle sind nicht freigegeben.
 
 ## Installation über den Boardverwalter
 
-**Öffentlich verfügbar ist 0.10.0-rc4.** Die neue Version **0.11.0-rc2** ist ein
-Testkandidat. Der öffentliche Index bleibt bis zur Freigabe auf rc4.
+**0.11.0-rc2** enthält das Windows-Setup. Falls der Boardverwalter die Version
+noch nicht anzeigt, den [Installationshinweisen](docs/INSTALL_ARDUINO_WINDOWS.md) folgen.
+[Projektseite](https://basti0772.github.io/UC3Bduino/) · [Downloads](https://github.com/basti0772/UC3Bduino/releases) · [Fehler melden](https://github.com/basti0772/UC3Bduino/issues/new/choose)
+
+Die [separate Testfirmware](docs/HARDWARE_DETECTION.md) hat 12 und 16 MHz
+mit demselben Image erkannt. Für Arduino-Sketches die Quarzfrequenz weiterhin
+manuell wählen. 8 MHz und andere Controller sind noch nicht auf Hardware geprüft.
+
+![Signalbelegung](site/pins.svg)
 
 ```text
 https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json
@@ -18,7 +25,7 @@ https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3
 
 1. [Arduino IDE 2.x](https://www.arduino.cc/en/software/) installieren. Unter **Datei → Voreinstellungen** die URL als zusätzliche Boardverwalter-URL eintragen.
 2. **UC3Bduino** im Boardverwalter installieren. Für rc4 die [Anleitung mit externem AVR32-Compiler](docs/INSTALL_ARDUINO_WINDOWS.md) befolgen.
-3. **Nur im rc2-Testprofil** die separate Test-URL anstelle der öffentlichen URL verwenden. Nach Installation von rc2 die IDE schließen und in PowerShell das Setup ausführen. Es prüft die Originaldownloads und verwendet vorhandene Werkzeuge bei Updates erneut. Kein Python erforderlich.
+3. Nach Installation von rc2 die IDE schließen und in PowerShell das Setup ausführen. Es prüft die Originaldownloads und verwendet vorhandene Werkzeuge bei Updates erneut. Kein Python erforderlich.
 
 ```powershell
 $platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc2'

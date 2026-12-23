@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 458" role="img" aria-labelledby="title">
+<title id="title">UC3B0256 logical signals, not connector positions</title>
+<rect width="760" height="458" rx="18" fill="#102d35"/>
+<g font-family="Consolas,monospace" fill="#edf8ee">
+<text x="30" y="40" font-size="21">UC3B0256  /  SIGNAL MAP</text>
+<text x="730" y="40" text-anchor="end" fill="#97dcd0">LOGICAL · NOT TO SCALE</text>
+<rect x="295" y="75" width="170" height="304" rx="9" stroke="#77a6a6" fill="#193e47"/>
+<path d="M312 94h9" stroke="#ffb965" stroke-width="9"/>
+<text x="380" y="204" text-anchor="middle" font-size="24">AVR32</text>
+<text x="380" y="232" text-anchor="middle" font-size="18">UC3B0256</text>
+<text x="380" y="264" text-anchor="middle" fill="#a2e8d0">OSC0</text>
+<path d="M243 98h51" stroke="#ffbc74" stroke-width="2"/><text x="30" y="104" font-size="19">LED / D0</text><text x="168" y="104" font-size="19" fill="#ffbc74">PA23</text>
+<path d="M243 135h51" stroke="#ffbc74" stroke-width="2"/><text x="30" y="141" font-size="19">BOOT</text><text x="168" y="141" font-size="19" fill="#ffbc74">PA13</text>
+<path d="M243 172h51" stroke="#8cf1cf" stroke-width="2"/><text x="30" y="178" font-size="19">SCL</text><text x="168" y="178" font-size="19" fill="#8cf1cf">PA09</text>
+<path d="M243 209h51" stroke="#8cf1cf" stroke-width="2"/><text x="30" y="215" font-size="19">SDA</text><text x="168" y="215" font-size="19" fill="#8cf1cf">PA10</text>
+<path d="M243 246h51" stroke="#8cf1cf" stroke-width="2"/><text x="30" y="252" font-size="19">MOSI</text><text x="168" y="252" font-size="19" fill="#8cf1cf">PA14</text>
+<path d="M243 283h51" stroke="#8cf1cf" stroke-width="2"/><text x="30" y="289" font-size="19">MISO</text><text x="168" y="289" font-size="19" fill="#8cf1cf">PA25</text>
+<path d="M243 320h51" stroke="#8cf1cf" stroke-width="2"/><text x="30" y="326" font-size="19">SCK</text><text x="168" y="326" font-size="19" fill="#8cf1cf">PA15</text>
+<path d="M243 357h51" stroke="#8cf1cf" stroke-width="2"/><text x="30" y="363" font-size="19">SS</text><text x="168" y="363" font-size="19" fill="#8cf1cf">PA16</text>
+<path d="M466 98h51" stroke="#ffbc74" stroke-width="2"/><text x="533" y="104" font-size="19">A0</text><text x="680" y="104" font-size="19" fill="#ffbc74">PA03</text>
+<path d="M466 135h51" stroke="#ffbc74" stroke-width="2"/><text x="533" y="141" font-size="19">A1</text><text x="680" y="141" font-size="19" fill="#ffbc74">PA04</text>
+<path d="M466 172h51" stroke="#ffbc74" stroke-width="2"/><text x="533" y="178" font-size="19">A2</text><text x="680" y="178" font-size="19" fill="#ffbc74">PA05</text>
+<path d="M466 209h51" stroke="#ffbc74" stroke-width="2"/><text x="533" y="215" font-size="19">A3</text><text x="680" y="215" font-size="19" fill="#ffbc74">PA06</text>
+<path d="M466 246h51" stroke="#ffbc74" stroke-width="2"/><text x="533" y="252" font-size="19">A4</text><text x="680" y="252" font-size="19" fill="#ffbc74">PA07</text>
+<path d="M466 283h51" stroke="#ffbc74" stroke-width="2"/><text x="533" y="289" font-size="19">A5</text><text x="680" y="289" font-size="19" fill="#ffbc74">PA08</text>
+<path d="M466 320h51" stroke="#ffbc74" stroke-width="2"/><text x="533" y="326" font-size="19">A6</text><text x="680" y="326" font-size="19" fill="#ffbc74">PA30</text>
+<path d="M466 357h51" stroke="#ffbc74" stroke-width="2"/><text x="533" y="363" font-size="19">A7</text><text x="680" y="363" font-size="19" fill="#ffbc74">PA31</text>
+<text x="30" y="425" font-size="18" fill="#ffbc74">12 MHz · PA18/PA19</text><text x="730" text-anchor="end" y="425" font-size="18" fill="#8cf1cf">16 MHz · PA18/PA19</text></g></svg>
