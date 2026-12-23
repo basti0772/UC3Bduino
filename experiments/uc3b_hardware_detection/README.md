@@ -1,6 +1,6 @@
 # UC3B hardware detection experiment
 
-Standalone bench firmware. **Verified on AT32UC3B0256 revision I at 16 MHz
+Standalone bench firmware. **Verified on AT32UC3B0256 revision I at 12 and 16 MHz
 after factory DFU and watchdog resets.** Other combinations and cold starts
 remain experimental. See [test record](TEST_REPORT.md).
 The Arduino core, device-specific uploader and production index are unchanged.

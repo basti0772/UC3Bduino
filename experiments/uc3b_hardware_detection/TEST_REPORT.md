@@ -1,6 +1,24 @@
-# Bench record — AT32UC3B0256 revision I, 16 MHz
+# Bench record — AT32UC3B0256 revision I, 12 and 16 MHz
 
-## Corrected automatic image — PASS on this fixture
+## 12 MHz — PASS with the same HEX
+
+Verified the SHA-256 below before both automatic uploads. No rebuild.
+Run `./experiments/uc3b_hardware_detection/tests/serial.ps1 -Port COM9 -MHz 12 -Resets 3`.
+All 17 commands passed. Each start reported AUTO 12 MHz, 0x81EE403F,
+256 KiB flash, 32 KiB inferred SRAM, stable UID, PLL locked and nominal
+48 MHz CPU and USB. Each reset disconnected and restored CDC.
+
+| Resets | Startup estimate Hz | Live Hz | Board ms | PC ms |
+|---:|---:|---:|---:|---:|
+| 0 | 11946200 | 11945962 | 5014 | 5009 |
+| 1 | 11936000 | 11943925 | 5001 | 5001 |
+| 2 | 11935100 | 11942287 | 5014 | 5014 |
+| 3 | 11934500 | 11941437 | 5002 | 5002 |
+
+1200 baud DFU re-entry, readback and COM9 return passed. Repeating with
+`-Resets 0` gave AUTO 12 MHz, 11937200 Hz estimate and 4994 vs 4995 ms.
+
+## 16 MHz — PASS with corrected automatic image
 
 Windows, AVR32 GCC 4.3.2, authorized fixture USB IDs, `--legacy-auto`.
 Rebuilt HEX SHA-256 `4B70C122FA59ECE0AD64256652F67FD978B347394F5B6DB93C9ED0C9D606AF59`.
@@ -34,7 +52,7 @@ Post-test 1200 baud touch reached DFU 1.0.2. Identical application reflash,
 readback, COM9 return and another serial run with `-Resets 0` passed
 (5007 vs 5003 ms). Timing includes host and USB latency.
 Cold power cycle, independent frequency measurement, default build on silicon,
-other parts, 8/12 MHz hardware, EEPROM and stack high-water are NOT TESTED.
+other parts, 8 MHz hardware, EEPROM and stack high-water are NOT TESTED.
 
 ## Historical baseline — 2307d72, superseded
 
