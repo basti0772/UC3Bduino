@@ -55,6 +55,7 @@ docs/AUTO_UPLOAD.md
 docs/BOARD_REFERENCE.md
 docs/CLOCK.md
 docs/DEVICE_HEADERS.md
+docs/DISTRIBUTION_LICENSES.md
 docs/DFU_UPLOAD.md
 docs/GPIO.md
 docs/HARDWARE.md
@@ -132,6 +133,8 @@ scripts/package-release.ps1
 scripts/preprocess-arduino.ps1
 scripts/setup-boards-manager.ps1
 scripts/stage-tools.py
+scripts/Setup-UC3Bduino.ps1
+scripts/tool-files.txt
 scripts/smoke-test.ps1
 scripts/test-boards-package.py
 scripts/test-upload.ps1
@@ -179,6 +182,7 @@ tests/adc_test.c
 tests/analog_api_test.cpp
 tests/arduino_compat_test.cpp
 tests/bootloader_test.c
+tests/check_distribution.py
 tests/check_package.py
 tests/i2c_hal_test.c
 tests/ili9341_test.cpp

@@ -8,37 +8,41 @@ The core targets Arduino IDE 2.x and Arduino CLI on Windows x64. It supports
 **12 MHz** (default) and **16 MHz** crystals on OSC0. Other UC3 devices are
 outside the supported target set.
 
-| Distribution | Contents |
-|---|---|
-| Boards Manager **0.10.0-rc4** | Published release candidate with hardware Wire, display support and optional automatic upload |
-| Source **0.11.0-rc1** | Unreleased integration with the experimental read-only SD library and packaging checks |
+## Install with Boards Manager
 
-## Private Boards Manager test · 0.11.0-rc1
+**0.10.0-rc4 is live.** **0.11.0-rc2** is a test candidate. The public
+index stays on rc4 until approval.
 
-[Prepare a local feed](docs/INSTALL_ARDUINO_WINDOWS.md) from verified Microchip
-and dfu-programmer downloads. No prior AVR32 installation is required.
-The feed builder needs Python and unshield. Once prepared, add the loopback
-URL in IDE 2.x, install UC3Bduino, choose the board and crystal, then verify
-Blink. WinUSB and optional USB identity configuration remain local.
-Keep the feed private pending [distribution review](docs/TOOLCHAIN.md).
-The following public instructions still apply to rc4.
-
-## Get Blink running
-
-1. Install [Arduino IDE 2.x](https://www.arduino.cc/en/software/). Open **File → Preferences → Additional Boards Manager URLs** and add the following URL.
-
-   `https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json`
-
-2. In **Boards Manager**, install **UC3Bduino 0.10.0-rc4**. Select **UC3Bduino AT32UC3B0256** and set **Tools → Quarzfrequenz** to the fitted crystal. Avoid a second copy of this core under sketchbook hardware.
-3. Separately install the **AVR32 GNU Toolchain for Windows** with the device headers and Binutils. Use the [Microchip archive](https://www.microchip.com/en-us/tools-resources/archives/avr-sam-mcus) and check the [toolchain requirements](docs/TOOLCHAIN.md). The tested compiler is AVR32 GCC/G++ 4.3.2. The 8-bit AVR compiler cannot target this chip.
-4. Close the IDE. Run the following in PowerShell, replacing the example toolchain directory with your own. The setup checks the compiler and uses an existing dfu-programmer 1.1.0 or downloads the verified upstream Windows package. Use `-DfuToolPath` for a local copy. Repeat setup for each newly installed platform version.
-
-```powershell
-$platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.10.0-rc4'
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$platform/tools/setup-boards-manager.ps1" -ToolchainPath 'C:\Tools\avr32'
+```text
+https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json
 ```
 
-5. Restart the IDE. Open **File → Examples → UC3BduinoExamples → Blink** and click **Verify**. The reference board uses active-low LED D1 on PA23. A successful upload should toggle it every 500 ms.
+1. Install [Arduino IDE 2.x](https://www.arduino.cc/en/software/). In **File → Preferences**, add the URL above to Additional Boards Manager URLs.
+2. Install **UC3Bduino** in Boards Manager. For rc4 follow the [external AVR32 setup](docs/INSTALL_ARDUINO_WINDOWS.md).
+3. **Only for rc2 testing**, use the separate staging URL in place of the public one. After installing rc2 close the IDE and run the following in PowerShell. Setup verifies the original downloads and reuses local tools across upgrades. No Python required.
+
+```powershell
+$platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc2'
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "$platform/tools/Setup-UC3Bduino.ps1"
+```
+
+4. Restart the IDE, select **UC3Bduino AT32UC3B0256** and set **Tools → Quarzfrequenz** to the fitted crystal. Avoid duplicate cores under sketchbook hardware.
+5. Open **File → Examples → UC3BduinoExamples → Blink** and verify. Reference LED D1 on PA23 is active low. See upload instructions below.
+
+```cpp
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+void loop() {
+  digitalWrite(LED_BUILTIN, LED_BUILTIN_ON);
+  delay(500);
+  digitalWrite(LED_BUILTIN, LED_BUILTIN_OFF);
+  delay(500);
+}
+```
+
+Includes UC3BduinoExamples, UC3Bduino_ILI9341 and experimental read-only
+UC3Bduino_SD. SPI and Wire are part of the core. See [distribution terms](docs/DISTRIBUTION_LICENSES.md).
 
 ### Manual upload
 

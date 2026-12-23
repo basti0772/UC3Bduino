@@ -1,5 +1,14 @@
 # UC3Bduino contributor guide
 
+## Public 0.11 line
+
+Start at the cumulative public-release-011 tip while PRs are stacked. Never
+commit installed tools or change the live feed during testing. The assisted
+path is Setup-UC3Bduino.ps1 plus scripts/tool-files.txt. See
+[license review](docs/DISTRIBUTION_LICENSES.md). Test public builds with
+`--assisted --local-assets` and tests/check_distribution.py. Keep legacy
+`--staged` private. Do not silently restore USB identities on another board.
+
 ## Start here
 
 Read [project status](PROJECT_STATUS.md), [roadmap](ROADMAP.md) and

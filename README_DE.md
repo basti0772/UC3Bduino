@@ -7,37 +7,42 @@ Mit UC3Bduino entwickelst du Arduino-Sketches für den **AT32UC3B0256** und
 Arduino IDE 2.x und Arduino CLI unter Windows x64, mit **12 MHz** (Standard)
 oder **16 MHz** an OSC0. Andere UC3-Modelle sind nicht freigegeben.
 
-| Stand | Inhalt |
-|---|---|
-| Boardverwalter **0.10.0-rc4** | Veröffentlichter Release-Kandidat mit Hardware-I²C, Display-Bibliothek und optionalem Auto-Upload |
-| Quellcode **0.11.0-rc1** | Unveröffentlichter Integrationsstand mit experimenteller SD-Lesebibliothek und Pakettests |
+## Installation über den Boardverwalter
 
-## Privater Boardverwalter-Test · 0.11.0-rc1
+**Öffentlich verfügbar ist 0.10.0-rc4.** Die neue Version **0.11.0-rc2** ist ein
+Testkandidat. Der öffentliche Index bleibt bis zur Freigabe auf rc4.
 
-[Lokalen Testindex vorbereiten](docs/INSTALL_ARDUINO_WINDOWS.md). Dafür werden
-Python und unshield benötigt. Das Skript bezieht die Originalpakete und
-prüft die Prüfsummen. Eine vorhandene AVR32-Installation ist entbehrlich.
-Danach in der IDE die lokale URL eintragen, UC3Bduino installieren, Board und
-Quarz wählen und Blink kompilieren. WinUSB und optionale USB-Kennungen bleiben
-lokale Schritte. Die [Lizenzprüfung](docs/TOOLCHAIN.md) für die Weitergabe
-ist offen. Die folgende öffentliche Anleitung gilt weiterhin für rc4.
-
-## Installation und Blink
-
-1. Installiere die [Arduino IDE 2.x](https://www.arduino.cc/en/software/). Füge unter **Datei → Voreinstellungen → Zusätzliche Boardverwalter-URLs** diese URL ein.
-
-   `https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json`
-
-2. Installiere im Boardverwalter **UC3Bduino 0.10.0-rc4**. Wähle **UC3Bduino AT32UC3B0256** und unter **Werkzeuge → Quarzfrequenz** den tatsächlich bestückten Quarz. Vermeide parallele Core-Kopien im Sketchbook.
-3. Installiere die **AVR32 GNU Toolchain für Windows** mit Geräteheadern und Binutils separat. Prüfe das [Microchip-Archiv](https://www.microchip.com/en-us/tools-resources/archives/avr-sam-mcus) und die [Toolchain-Hinweise](docs/TOOLCHAIN.md). Getestet ist AVR32 GCC/G++ 4.3.2. Die AVR-Toolchain für 8-Bit-Controller unterstützt diesen Chip nicht.
-4. Schließe die IDE. Ersetze den Beispielpfad unten durch dein Toolchain-Verzeichnis und führe die Befehle in PowerShell aus. Das Setup prüft den Compiler und verwendet dfu-programmer 1.1.0 oder lädt das geprüfte Windows-Paket vom Hersteller. Eine vorhandene Kopie kannst du mit `-DfuToolPath` angeben. Wiederhole diesen Schritt nach jedem Versionswechsel.
-
-```powershell
-$platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.10.0-rc4'
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$platform/tools/setup-boards-manager.ps1" -ToolchainPath 'C:\Tools\avr32'
+```text
+https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json
 ```
 
-5. Öffne in der IDE **Datei → Beispiele → UC3BduinoExamples → Blink** und klicke auf **Überprüfen**. Auf dem Referenzboard wechselt die rote LED D1 an PA23 nach dem Upload alle 500 ms ihren Zustand. LOW schaltet sie ein.
+1. [Arduino IDE 2.x](https://www.arduino.cc/en/software/) installieren. Unter **Datei → Voreinstellungen** die URL als zusätzliche Boardverwalter-URL eintragen.
+2. **UC3Bduino** im Boardverwalter installieren. Für rc4 die [Anleitung mit externem AVR32-Compiler](docs/INSTALL_ARDUINO_WINDOWS.md) befolgen.
+3. **Nur im rc2-Testprofil** die separate Test-URL anstelle der öffentlichen URL verwenden. Nach Installation von rc2 die IDE schließen und in PowerShell das Setup ausführen. Es prüft die Originaldownloads und verwendet vorhandene Werkzeuge bei Updates erneut. Kein Python erforderlich.
+
+```powershell
+$platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc2'
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "$platform/tools/Setup-UC3Bduino.ps1"
+```
+
+4. IDE neu starten, **UC3Bduino AT32UC3B0256** und unter **Werkzeuge → Quarzfrequenz** den vorhandenen Quarz wählen. Keine zweite Core-Kopie im Sketchbook verwenden.
+5. Unter **Datei → Beispiele → UC3BduinoExamples → Blink** den Sketch überprüfen. Das Referenzboard hat eine aktive LOW-LED D1 auf PA23. Hinweise zum Upload folgen unten.
+
+```cpp
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+}
+void loop() {
+  digitalWrite(LED_BUILTIN, LED_BUILTIN_ON);
+  delay(500);
+  digitalWrite(LED_BUILTIN, LED_BUILTIN_OFF);
+  delay(500);
+}
+```
+
+Zum Lieferumfang gehören UC3BduinoExamples, UC3Bduino_ILI9341 und das
+experimentelle, nur lesende UC3Bduino_SD. SPI und Wire sind Teil des Cores.
+[Hinweise zu Lizenz und Verteilung](docs/DISTRIBUTION_LICENSES.md).
 
 ### Manueller Upload
 

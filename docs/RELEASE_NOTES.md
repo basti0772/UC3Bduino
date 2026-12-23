@@ -1,4 +1,17 @@
-# UC3Bduino 0.10.0-rc4
+# UC3Bduino 0.11.0-rc2 · candidate only
+
+Windows x64, Arduino IDE 2.x and AT32UC3B0256 with 12 or 16 MHz OSC0.
+Install the source core and run [PowerShell setup](INSTALL_ARDUINO_WINDOWS.md).
+The first run obtains verified originals. Subsequent installs reuse checked local
+tools. No Python, unshield, compiler installation or PATH changes are required.
+The production index remains on 0.10.0-rc4. Keep that version available for rollback.
+The 24 examples include hardware and software Wire options, SPI DMA and experimental
+read-only SD. No hardware API or upload protection changed. WinUSB, authorized USB
+IDs and automatic reset remain separate board-specific steps. Review the
+[distribution limits](DISTRIBUTION_LICENSES.md) and [notices](THIRD_PARTY_NOTICES.md).
+A fresh Windows 11 IDE test and explicit publication approval are still required.
+
+## Historical 0.10.0-rc4
 
 Wire now defaults to hardware TWI (PA09 SCL, PA10 SDA). The board menu also offers Software GPIO.
 Hardware supports 100 and 400 kHz targets. Empty hardware writes return error 4.

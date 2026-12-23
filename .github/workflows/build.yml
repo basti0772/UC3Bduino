@@ -43,6 +43,24 @@ jobs:
       - name: Assemble development source archive
         shell: powershell
         run: ./scripts/package-release.ps1
+  assisted-install:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/codex/public-release-011')
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: 1.6.0
+      - name: Build source-only preview and verify distribution
+        run: |
+          python scripts/build-boards-package.py --preview .scratch/public
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/check_distribution.py .scratch/public
+      - name: PowerShell setup, offline reuse and two-clock layout checks
+        run: python scripts/test-boards-package.py ".scratch/clean install" --assisted --local-assets .scratch/public
   private-install:
     # Private to this ephemeral runner. Never publish or cache generated tools.
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/codex/boards-manager-toolchain')

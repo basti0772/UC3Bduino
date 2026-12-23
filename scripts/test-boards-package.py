@@ -52,7 +52,7 @@ def index_url(assets, work):
             thread.join()
 
 
-def validate(work, url, staged):
+def validate(work, url, staged, assisted):
     data = work / "data"
     config = work / "cli.yaml"
     settings = {"directories": {"data": str(data), "user": str(work / "sketchbook"),
@@ -64,7 +64,7 @@ def validate(work, url, staged):
     executable = shutil.which("arduino-cli")
     if not executable:
         raise RuntimeError("Arduino CLI required")
-    if staged:
+    if staged or assisted:
         win = Path(env["SYSTEMROOT"])
         env["PATH"] = os.pathsep.join(map(str, (win, win / "System32", win / "System32/WindowsPowerShell/v1.0")))
         for key in list(env):
@@ -83,7 +83,9 @@ def validate(work, url, staged):
     cli = [executable, "--config-file", str(config)]
     extra = ["--additional-urls", url]
     run(cli + ["core", "update-index"] + extra, "index")
-    if staged:
+    powershell = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned", "-File"]
+    local = work / "user tools"
+    if staged or assisted:
         # Only mutate the disposable loopback mirror. Keep the candidate intact.
         mirror = work / "mirror"
         run(cli + ["core", "install", "uc3bduino:avr32@0.10.0-rc4"] + extra, "baseline")
@@ -106,6 +108,9 @@ def validate(work, url, staged):
         candidate = data / "packages/uc3bduino/hardware/avr32" / VERSION
         if not candidate.is_dir():
             raise RuntimeError("Missing updated platform")
+        if assisted:
+            run(powershell + [str(candidate / "tools/Setup-UC3Bduino.ps1"),
+                              "-ToolRoot", str(local)], "online-setup")
         run(cli + ["core", "uninstall", "uc3bduino:avr32"] + extra, "uninstall")
         if candidate.exists():
             raise RuntimeError("Uninstall failed")
@@ -118,8 +123,24 @@ def validate(work, url, staged):
     if hashlib.sha256(archive.read_bytes()).hexdigest() != platform["checksum"].split(":")[1]:
         raise RuntimeError("Installed archive checksum mismatch")
     installed = data / "packages/uc3bduino/hardware/avr32" / VERSION
-    powershell = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"]
-    if staged:
+    if assisted:
+        if platform["toolsDependencies"]:
+            raise RuntimeError("Public core must use local tools")
+        gcc = local / "bin/avr32-gcc.exe"
+        tool = local / "dfu/dfu-programmer.exe"
+        configure = powershell + [str(installed / "tools/Setup-UC3Bduino.ps1"),
+                                  "-ToolRoot", str(local), "-Offline"]
+        run(configure, "offline-reuse")
+        if "4.3.2" not in run([str(gcc), "--version"], "cached-compiler"):
+            raise RuntimeError("Incorrect external compiler")
+        for library in ("UC3Bduino_ILI9341", "UC3Bduino_SD", "UC3BduinoExamples"):
+            if not (installed / "libraries" / library / "library.properties").is_file():
+                raise RuntimeError("Missing library " + library)
+        for src in (ROOT / "arduino/hardware/uc3bduino/avr32/libraries").rglob("*"):
+            if src.is_file() and not (installed / "libraries" / src.relative_to(
+                    ROOT / "arduino/hardware/uc3bduino/avr32/libraries")).is_file():
+                raise RuntimeError("Missing library file " + str(src))
+    elif staged:
         tools = data / "packages/uc3bduino/tools"
         gcc = tools / "avr32-toolchain/4.3.2-atmel1/bin/avr32-gcc.exe"
         tool = tools / "dfu-programmer/1.1.0/dfu-programmer.exe"
@@ -150,7 +171,7 @@ def validate(work, url, staged):
             build = work / "build" / label
             run(cli + ["compile", "--fqbn", board, "--build-path", str(build), str(sketch)] + extra, label)
             flags = (build / "compile_commands.json").read_text(encoding="utf-8")
-            if staged and gcc.parent.as_posix().lower() not in flags.replace("\\", "/").replace("//", "/").lower():
+            if (staged or assisted) and gcc.parent.as_posix().lower() not in flags.replace("\\", "/").replace("//", "/").lower():
                 raise RuntimeError("Compiler not resolved from installed tools")
             for macro in ("F_CPU", "UC3B_OSC0_HZ"):
                 if f"-D{macro}={mhz}000000L" not in flags:
@@ -173,6 +194,8 @@ def validate(work, url, staged):
     if "CHECK ONLY" not in run(args, "dfu-recipe-preflight"):
         raise RuntimeError("Expected DFU preflight result")
     setup = powershell + [str(installed / "tools/setup-boards-manager.ps1"), "-DfuToolPath", str(tool)]
+    if assisted:
+        setup += ["-ToolchainPath", str(local)]
     if not (installed / "tools/AutoUpload.ps1").is_file() or not (installed / "tools/auto-upload-common.ps1").is_file():
         raise RuntimeError("Missing automatic upload tools")
     run(setup + ["-EnableLegacyAutoUpload", "-LegacyDevice", "AT32UC3B0256",
@@ -219,15 +242,17 @@ def validate(work, url, staged):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--staged", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--assisted", action="store_true")
+    modes.add_argument("--staged", action="store_true")
     parser.add_argument("work", type=Path, help="New isolated test directory")
     parser.add_argument("--local-assets", type=Path, help="Serve a local preview of the release archive")
     args = parser.parse_args()
-    if args.staged and not args.local_assets:
-        parser.error("--staged requires --local-assets")
+    if (args.assisted or args.staged) and not args.local_assets:
+        parser.error("--assisted or --staged requires --local-assets")
     if VERSION.endswith("-dev") and not args.local_assets:
         parser.error("Use --local-assets with a development preview")
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
     with index_url(args.local_assets, work) as url:
-        validate(work, url, args.staged)
+        validate(work, url, args.staged, args.assisted)

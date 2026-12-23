@@ -1,5 +1,9 @@
 # AVR32 toolchain and build contract
 
+## 0.11.0-rc2 assisted setup
+
+Use [Windows setup](INSTALL_ARDUINO_WINDOWS.md). The public candidate uses the same inputs and file selection below with PowerShell and .NET only. See [distribution review](DISTRIBUTION_LICENSES.md). The private rc1 tool packages remain a developer option.
+
 ## 0.11.0-rc1 private tool packages
 
 The [Microchip archive](https://www.microchip.com/en-us/tools-resources/microcontroller-microprocessor-tools/archives/avr-sam-mcus)
@@ -65,7 +69,7 @@ Stages 1, 2 and 2.5 used this locally installed Windows toolset:
 | `avr32-g++` | 4.3.2, same Atmel build; C++98 sketches/core and Arduino link driver in Stage 2.5 |
 | Arduino CLI | 1.5.2-rc.1, commit `fef6e48df`; Stage 2.5 discovery and sketch builds |
 
-The package installer version was not established from the installed executables;
+Stage 3 matched the 2.4.2 original. Historically,
 the compiler/binutils build strings above identify what was actually tested.
 Keep a copy of your installer and its checksum outside this repository for
 rebuilding on another machine. No automatic download from an unverified mirror.
@@ -184,7 +188,7 @@ See [THIRD_PARTY](THIRD_PARTY.md) for versions, hashes and notices.
 
 Bare-metal build dependencies are the standalone AVR32 toolchain, GNU Make, and PowerShell.
 Installed standard headers `stdint.h` (Newlib) and `stdbool.h` (GCC) provide
-types; no runtime library is linked. No ASF, Studio project, IDE, separate SDK
+types. Check each link map for runtime objects. No ASF, Studio project, IDE, separate SDK
 download or Python is required for firmware builds. The ELF verifier uses only
 Python's standard library.
 
@@ -200,7 +204,7 @@ destructor runtime is supplied.
 Arduino CLI handles .ino preprocessing and prototype generation. `avr32-ar`
 builds `core.a`; the G++ link driver uses `--undefined=_start` and an archive
 group to retain the shared reset/main chain. `-nostdlib -nostartfiles` still
-excludes automatic libraries and CRT. The original linker script remains the
+excludes automatic libraries and CRT. The current recipe explicitly searches libc, libm and libgcc. The original linker script remains the
 authority for flash/SRAM layout and constructor rejection.
 
 The installer resolves `AVR32_TOOLCHAIN_PATH`, an explicit `-ToolchainPath`, or

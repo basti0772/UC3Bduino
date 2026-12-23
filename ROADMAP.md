@@ -1,5 +1,12 @@
 # UC3Bduino roadmap
 
+## Stage 3 · assisted rc2 acceptance
+
+The source-only core and PowerShell setup supersede private tool ZIPs for
+public testing. Finish Windows 11 GUI acceptance, obtain release approval,
+verify the hosted core, then request approval for the feed switch. Keep
+the rc4 fallback and never upload tool caches. Review the [release checklist](docs/PACKAGING.md).
+
 [Status and hardware evidence](PROJECT_STATUS.md) · [Earlier stages](docs/ROADMAP.md)
 
 ## 1. Consolidation — in review

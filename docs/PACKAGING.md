@@ -1,5 +1,22 @@
 # Platform and release packaging
 
+## Release checklist for 0.11.0
+
+Review the stacked changes #14 → #15 → public-release-011. Preserve merge
+ancestry or merge only the cumulative tip after review. Do not replay old PRs.
+The preview uses an ephemeral server in the test harness. For GUI acceptance
+run `python -m http.server 8765 --bind 127.0.0.1 --directory .scratch/preview`
+and add `http://127.0.0.1:8765/package_uc3bduino_index.json` in the test profile. Keep the approved artifacts intact.
+
+Generate the candidate assets into an empty directory with
+`python scripts/build-boards-package.py .scratch/candidate` and check them
+with `python tests/check_distribution.py .scratch/candidate`. The GitHub
+asset URL is reserved and unavailable before publication. Verify all hashes,
+licenses and the clean IDE test before requesting approval. Do not upload
+tool caches or publish the index without explicit approval. Preserve rc4.
+A stable version needs a separate reviewed version bump, updated RC-only
+version guards, fresh builds, fresh acceptance and its own authorization.
+
 The source tree keeps the working platform at `arduino/hardware/uc3bduino/avr32`.
 `scripts/install.ps1` assembles it into the sketchbook's
 `hardware/uc3bduino/avr32`, preserving the stable FQBN
@@ -80,7 +97,8 @@ external compiler. Use fresh output directories for each run.
 
 ```powershell
 python scripts/build-boards-package.py --preview .scratch/preview
-python scripts/test-boards-package.py .scratch/install --local-assets .scratch/preview
+python tests/check_distribution.py .scratch/preview
+python scripts/test-boards-package.py ".scratch/clean install" --assisted --local-assets .scratch/preview
 ```
 
 The test downloads Arduino prerequisites and the pinned upstream DFU tool
@@ -88,11 +106,11 @@ into isolated directories. It checks installation, every packaged Arduino
 example at 12 and 16 MHz, layout, both Wire backends, automatic reset flags
 and the manual upload recipe without sending device commands.
 The preview ZIP is assembled from the allowlist. It differs from the source
-ZIP. No automatic compiler installation or publication takes place.
+ZIP. The assisted test installs local tools. No publication takes place.
 
 For a future release, review the [Arduino index specification](https://docs.arduino.cc/arduino-cli/package_index_json-specification/),
 verify the actual artifact URL, byte length, version, SHA-256 and licensing,
 and stage an independent installation before changing a public index.
 Never publish the preview index. The standard RC builder emits a candidate
-GitHub Releases URL. It does not publish an asset or merge version history.
+GitHub Releases URL. It retains existing entries and does not publish an asset.
 See the [roadmap](../ROADMAP.md) for the next tool-packaging stage.

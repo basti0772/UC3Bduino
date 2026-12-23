@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0-rc2 — source-only candidate
+
+- Add per-user PowerShell setup with verified original downloads, raw Deflate extraction and offline reuse.
+- Preserve external compiler configuration and prior index entries.
+- Verify archive contents, local tool fingerprints, upgrade recovery and both clock profiles.
+- Document licensing, Windows 11 acceptance and release gates. Hardware APIs unchanged.
+
 ## 0.11.0-rc1 — private staging only
 
 - Build the UC3B0256 compiler subset and dfu-programmer from hash-pinned originals.

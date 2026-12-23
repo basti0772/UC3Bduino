@@ -1,5 +1,38 @@
 # Test record
 
+## 0.11.0-rc2 assisted setup and hardware
+
+Windows 11 Pro, Arduino IDE 2.3.11 detected, bundled Arduino CLI 1.6.0.
+The test used separate sketchbook, data, build and cache locations with
+spaces and restricted PATH. No preinstalled AVR32 binaries were used.
+The first isolated run lacked Get-FileHash. The corrected setup uses .NET SHA-256.
+A direct script launch under the default Windows PowerShell policy was blocked.
+Process-only RemoteSigned worked without changing machine or user policies.
+The test rejected a damaged candidate before upgrading from rc4, ran online
+setup, uninstalled and reinstalled the core, then reused tools offline.
+All 24 examples at both clock rates and 12 extra USB/Wire builds passed
+firmware verification. The local matrix used a preliminary rc2 documentation
+set. CI rebuilds the final preview and repeats the matrix.
+
+On the owner-confirmed AT32UC3B0256 with 16 MHz crystal, AT24C16B and
+factory DFU 1.0.2 the assisted install built five sketches. Automatic
+CDC reset, protected flashing, mandatory readback and same-port CDC return
+passed for each. Blink was checked through CDC return only. USBSerialBlink
+reported 2002, 3002 and 4002 ms. The hardware scanner reported eight ACKs
+at 0x50–0x57, 104 NACKs and zero errors. HardwareI2CEEPROMTest compared
+2048 bytes at each speed and completed 1000 offset reads per speed with
+zero errors or mismatches. Nominal 100/400 kHz used CWGR 0x4C4C/0x0F11,
+peripheral clock enabled, GPIO ownership clear. The 16-byte means were
+1899/609 µs and 256-byte means 27345/8395 µs. Return to 100 kHz passed.
+Only the volatile address pointer was set. No EEPROM data was written.
+The original local USBSerialSCPI example was restored and answered *IDN?.
+It is external to the 24 bundled sketches.
+
+Pending: LED visual check, bus waveform measurements, 12 MHz physical
+regression, SPI/PDCA/display/SD fixtures and a fresh Windows 11 IDE GUI
+including Serial Monitor. See [acceptance steps](INSTALL_ARDUINO_WINDOWS.md).
+No suitable fresh Windows 11 VM was available.
+
 ## 0.11.0-rc1 staging
 
 Use the [local feed](INSTALL_ARDUINO_WINDOWS.md) and a fresh work directory with spaces.

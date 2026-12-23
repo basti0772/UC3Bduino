@@ -1,6 +1,6 @@
 # UC3Bduino_SD
 
-**Experimental** · Included in 0.11.0-dev. The published rc4 package does not include this library.
+**Experimental** · Read-only in 0.11.0-rc2. The published rc4 package does not include this library.
 
 Read an SD card over the built-in SPI master. This library has no display or
 JPEG dependencies. It uses one 512-byte sector buffer per instance and no heap.

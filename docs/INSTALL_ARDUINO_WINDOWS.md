@@ -1,42 +1,86 @@
 # UC3Bduino unter Windows 11 x64
 
-## Private 0.11.0-rc1 staging on Windows x64
+## 0.11.0-rc2 im Abnahmetest
 
-The public feed remains on 0.10.0-rc4 with external tools. The following
-builds a private feed from original vendor downloads. Only use it if your
-terms permit local use. Keep the output private. No vendor setup program,
-driver installer or device command runs during staging.
+Der öffentliche Index bietet weiterhin rc4 an. Für rc2 die separate Test-URL
+`http://127.0.0.1:8765/package_uc3bduino_index.json` mit laufendem lokalen
+Testserver in einem eigenen Profil verwenden. Für den Prüfer im entpackten
+Vorschauordner genügt `python -m http.server 8765 --bind 127.0.0.1`.
+Für das Setup selbst wird kein Python benötigt. Nie zwei UC3Bduino-Indizes
+gleichzeitig eintragen. Diese Anleitung gilt für den Quellcode-Core ohne
+mitgelieferte Binärwerkzeuge.
 
-1. Install Arduino IDE 2.x. For preparing the feed use Python 3.11+ and a
-   trusted build of [unshield](https://github.com/twogood/unshield) with
-   its required host libraries. Neither AVR32 GCC nor Atmel Studio is needed.
-2. From the repository root in PowerShell, use a new directory each time.
-   Replace the extractor path with your own.
+1. Arduino IDE 2.x installieren. Unter **Datei → Voreinstellungen** die
+   zusätzliche Boardverwalter-URL eintragen. Im Boardverwalter UC3Bduino
+   **0.11.0-rc2** installieren. IDE schließen.
+2. [Herkunft und Bedingungen](DISTRIBUTION_LICENSES.md) prüfen. PowerShell
+   als normaler Benutzer öffnen und diese Befehle ausführen. Bei einem
+   eigenen Arduino-Datenverzeichnis den ersten Pfad entsprechend anpassen.
 
 ```powershell
-python scripts/stage-tools.py .scratch/feed --unshield C:/Tools/unshield.exe
-python -m http.server 8765 --bind 127.0.0.1 --directory .scratch/feed
+$platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc2'
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "$platform/tools/Setup-UC3Bduino.ps1"
 ```
 
-3. While the server runs, use only
-   `http://127.0.0.1:8765/package_uc3bduino_index.json` for UC3Bduino in
-   Additional Boards Manager URLs. Remove the production URL from this test
-   profile to prevent duplicate indexes. Install UC3Bduino **0.11.0-rc1**.
-4. Select AT32UC3B0256 and the actual OSC0 crystal. Verify Blink. Manual
-   DFU needs WinUSB on the identified bootloader. Follow the board-specific
-   instructions below. Skip the external compiler setup for this feed.
-   Native CDC and automatic reset remain opt-in with authorized IDs.
-5. For a CLI-only test put Arduino CLI on PATH and run
-   `python scripts/test-boards-package.py ".scratch/clean test" --staged --local-assets .scratch/feed`.
-   It starts its own loopback server and uses a fresh directory. Internet
-   access is required for Arduino discovery tools and the previous core.
-   Use Ctrl+C to stop the manual server and restore the production URL
-   after testing. Keep the local feed available for reinstalls.
+3. Das Setup lädt die geprüften Originale von Microchip und GitHub direkt,
+   prüft Größe und SHA-256, extrahiert die benötigten Dateien und prüft
+   jede Datei. Es benötigt weder Python noch unshield oder Atmel Studio.
+   Es installiert keine Treiber. RemoteSigned gilt nur im gestarteten Prozess. Bei einer Skriptsperre die lokale
+   Richtlinie beachten und den Administrator einbeziehen.
+4. IDE neu starten, **UC3Bduino AT32UC3B0256** und die tatsächliche
+   **Quarzfrequenz** wählen. Nur eine Core-Kopie verwenden. Das Beispiel
+   **UC3BduinoExamples → Blink** überprüfen. Für manuelles DFU die
+   Schritte 6 bis 8 der rc4-Anleitung beachten. Nie den Bootschutz ändern.
+5. Native USB-CDC und Auto-Upload benötigen eigene freigegebene USB-IDs.
+   Nur bei bestätigtem AT32UC3B0256 und kompatiblem Factory DFU 1.0.2
+   die folgenden Optionen verwenden. Für reines CDC die beiden letzten
+   Optionen weglassen. Vor dem ersten automatischen Upload die neue
+   Firmware einmal über manuelles DFU starten. [Details](AUTO_UPLOAD.md).
 
-If the Microchip archive is unavailable, supply `--disk C:/Media/Disk1`
-with the original data1.cab, data1.hdr and data2.cab. Every file must match
-the pinned hashes. A mismatch stops the build. Use a fresh output directory
-for retries. See [toolchain provenance](TOOLCHAIN.md) for publication limits.
+```powershell
+$vid = [int](Read-Host 'Eigene USB-Vendor-ID dezimal')
+$pidValue = [int](Read-Host 'Eigene USB-Product-ID dezimal')
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "$platform/tools/Setup-UC3Bduino.ps1" -UsbVendorId $vid -UsbProductId $pidValue -LegacyDevice AT32UC3B0256 -EnableLegacyAutoUpload
+```
+
+### Aktualisierung und Fehlerbehebung
+
+Der Werkzeugbestand bleibt unter `%LOCALAPPDATA%/UC3Bduino/tools/atmel-2.4.2-dfu-1.1.0`
+bei Deinstallation und Update erhalten. Im neuen Versionsordner das Setup
+erneut ausführen. Mit `-Offline` lässt sich ein Download ausschließen.
+USB-IDs und Auto-Upload erneut bewusst auswählen. Die IDE kann bei einer
+Deinstallation die lokalen Einstellungen löschen. Vorher sichern.
+Bei bestehenden Einstellungen erhält das Setup ohne Optionen die lokale
+Datei. Eigene Konfigurationen vor einem Wechsel prüfen.
+
+- Ohne Internet beide [Originaldateien](TOOLCHAIN.md) unter ihren
+  Originalnamen bereitstellen und `-MediaDirectory C:/Downloads` angeben.
+- Für eigene Werkzeuge `-ToolchainPath C:/Tools/avr32 -DfuToolPath C:/Tools/dfu/dfu-programmer.exe`
+  verwenden. Der ältere Weg über `setup-boards-manager.ps1` bleibt verfügbar.
+- Bei Hashfehlern abbrechen. Original und Quelle prüfen. Einen beschädigten
+  Bestand mit neuem `-ToolRoot` separat aufbauen. Keine Schutzprüfung umgehen.
+- Bei fehlender Windows-USB-Erkennung im Geräte-Manager zuerst die ID
+  prüfen. Nur einen freigegebenen signierten WinUSB-Treiber für DFU
+  verwenden. Die Sicherheitsrichtlinien von Windows beibehalten.
+
+### GUI-Abnahme auf frischem Windows 11 x64 · ausstehend
+
+1. VM mit Snapshot, normalem Benutzer, Leerzeichen im Profilpfad und
+   USB-Durchreichung vorbereiten. Keine AVR32-Tools, keine lokalen
+   Hardwareordner, kein alter Arduino15-Cache. IDE-Version protokollieren.
+2. Separaten Testindex laden, zuerst rc4 installieren, dann auf rc2
+   aktualisieren. Setup ausführen und die IDE neu starten.
+3. Beide Quarze im Menü prüfen. Unter **Datei → Beispiele** die Core-
+   Bibliothek, ILI9341 und das experimentelle SD-Lesebeispiel kontrollieren.
+   Blink und USBSerialBlink für beide Profile kompilieren. Im ausführlichen
+   Protokoll den Compilerpfad im lokalen Werkzeugverzeichnis überprüfen.
+4. Nur am bestätigten Board das passende Profil wählen. DFU und CDC
+   getrennt durchreichen. Blink hochladen, D1 visuell prüfen. USBSerialBlink
+   mit erlaubten IDs laden. Im seriellen Monitor bei 115200 Baud steigende
+   Millisekundenwerte prüfen. Monitor schließen und Auto-Upload zweimal testen.
+5. Core deinstallieren, neu installieren, das Setup mit `-Offline` ausführen
+   und Blink erneut kompilieren. Prüfen, dass der Compiler erhalten blieb.
+   Danach die Test-URL entfernen und das öffentliche Profil wiederherstellen.
 
 ## Öffentliche Version 0.10.0-rc4
 

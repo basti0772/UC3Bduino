@@ -4,7 +4,7 @@ Observed 2026-10-25. Paths are relative to the installed toolchain root.
 
 All 22 Atmel headers below declare revision 62595, check-in 2009-10-21.
 Their redistribution conditions/disclaimer are identical; copyright years differ.
-The installed package archive/version is unknown. These SHA-256 hashes identify
+The matching installer is Atmel 2.4.2 (see TOOLCHAIN.md). These SHA-256 hashes identify
 exactly the inspected files; they are not bundled or fetched during builds.
 
 | Header | Copyright (Atmel Corporation) | SHA-256 |
