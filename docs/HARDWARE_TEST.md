@@ -1,6 +1,6 @@
 # Hardware acceptance checklist
 
-**Not yet executed on a physical AT32UC3B0256.** All boxes below are open.
+This is a reusable checklist. Unchecked boxes are not a current results log. See [project status](../PROJECT_STATUS.md) for completed tests.
 Record date, tester, board/MCU revision, source commit/version, supply measurements,
 OSC0, D0 pad, authorized VID/PID, tool versions and logs for each run. Do not
 mark host/mock tests as physical passes. See [INSTALL_WINDOWS](INSTALL_WINDOWS.md).
@@ -38,5 +38,5 @@ mark host/mock tests as physical passes. See [INSTALL_WINDOWS](INSTALL_WINDOWS.m
 
 Do not publish a stable release until the relevant checks pass and unresolved
 failures are documented. Even a development release needs review of the physical
-upload/launch/CDC path. The current `0.8.0-dev` source archive is unpublished;
+upload/launch/CDC path. The historical `0.8.0-dev` source archive was unpublished;
 ADC electrical/accuracy tests also remain pending.

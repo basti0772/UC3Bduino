@@ -1,0 +1,37 @@
+# UC3Bduino roadmap
+
+[Status and hardware evidence](PROJECT_STATUS.md) · [Earlier stages](docs/ROADMAP.md)
+
+## 1. Consolidation — in review
+
+Bring the cumulative rc4 core and the experimental read-only SD library into
+one integration line. Keep prior commits, tags, archives and the live package
+index intact. Require a reviewed PR to main, source and package tests at both
+crystal settings, and documentation that distinguishes builds from bench tests.
+After acceptance, reconcile the superseded open PRs with maintainers.
+Use the integrated main commit as the next development base.
+
+## 2. Reproducible Boards Manager tool installation — planned
+
+1. Establish provenance and redistribution terms for AVR32 GCC, Binutils,
+   device headers, runtime components and dfu-programmer with its dependencies.
+   Record sources, notices, host support, byte sizes and SHA-256 digests.
+   If a component cannot be redistributed, retain an external setup path.
+2. Design separate versioned host tool packages. Resolve tools through Arduino
+   runtime properties, support explicit local development overrides and avoid
+   dependencies on user-specific paths. Keep USB identities and board-specific
+   decisions local.
+3. Test an isolated staging index on clean Windows x64 systems, including
+   paths with spaces, offline cache reuse, damaged downloads, upgrade, rollback
+   and uninstall. Use the existing two-clock matrix and bootloader checks.
+4. Validate IDE and CLI behavior and obtain separate hardware approval for
+   DFU/CDC tests. Only promote reviewed artifacts after release approval.
+
+## Subsequent hardware work
+
+- Check UART routing and ADC accuracy on instrumented boards.
+- Verify SDA recovery, clock stretching and Fast-mode waveforms on both clocks.
+- Exercise SD card variants, shared SPI chip selects and display transfers
+  under load. Keep unsupported card layouts documented.
+- Track USB cold reconnects, GP31 recovery and interrupt latency.
+- Consider PWM, external interrupts and additional UARTs after compatibility review.

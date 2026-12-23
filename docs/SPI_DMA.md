@@ -209,11 +209,10 @@ Examples in the fork:
   At the confirmed 12-MHz PBA the calculated clocks are 1/4/6 MHz. Setup takes
   about 90 seconds; afterward the DMA pattern, counter and LED remain active.
 
-Install **both development branches** together; the published v0.9.0-rc1 core
-does not contain these APIs. No published release/index is replaced. In a normal
+Use the compatible UC3B TFT_eSPI fork with rc4 or the integration core. The original v0.9.0-rc1 lacks these APIs. In a normal
 Arduino sketchbook install this fork as libraries/TFT_eSPI (or add the fork ZIP
 through the IDE). Remove duplicate TFT_eSPI installations. The compile output
-must identify the fork and UC3Bduino 0.10.0-dev. If an old Boards Manager core
+must identify the fork and selected core version. If an old Boards Manager core
 shadows the local development core, remove that old UC3Bduino package first or
 use the isolated CLI configuration below.
 

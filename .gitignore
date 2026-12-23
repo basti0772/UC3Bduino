@@ -19,6 +19,9 @@ __pycache__/
 
 # Machine-specific Arduino compiler override (normally generated outside repo)
 /arduino/hardware/uc3bduino/avr32/platform.local.txt
+/arduino/hardware/uc3bduino/avr32/boards.local.txt
+/.venv/
+/.pytest_cache/
 
 # Editor and host files
 /.vscode/

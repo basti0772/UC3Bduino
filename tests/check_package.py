@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """Static packaging contract; this is not an AVR32 firmware build."""
+import hashlib
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -27,6 +29,15 @@ for path in paths:
     assert not re.search(r'(^|/)(\.\.?|\.git|\.scratch|dist|build)(/|$)|\.local\.txt$|\.(exe|dll|o|elf|hex|bin|a|zip|pyc)$', path), path
 if (ROOT / '.git').exists():
     tracked = set(subprocess.check_output(['git', 'ls-files'], cwd=ROOT, text=True).splitlines())
+    index = json.loads((ROOT / 'package_uc3bduino_index.json').read_text(encoding='utf-8'))
+    platforms = {p['archiveFileName']: p for p in index['packages'][0]['platforms']}
+    sums = (ROOT / 'releases/SHA256SUMS.txt').read_text().splitlines()
+    for archive in (ROOT / 'releases').glob('*.zip'):
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        entry = platforms[archive.name]
+        assert int(entry['size']) == archive.stat().st_size, archive
+        assert entry['checksum'].lower() == 'sha-256:' + digest, archive
+        assert f'{digest}  {archive.name}' in sums, archive
     # Published archives are distribution artifacts, never source inputs.
     tracked = {p for p in tracked if not re.fullmatch(
         r'releases/(?:SHA256SUMS[.]txt|uc3bduino-avr32-[0-9.]+-rc[0-9]+[.]zip)', p)}

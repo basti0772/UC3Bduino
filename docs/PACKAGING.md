@@ -1,6 +1,6 @@
 # Platform and release packaging
 
-Stage 7 keeps the working platform at `arduino/hardware/uc3bduino/avr32`.
+The source tree keeps the working platform at `arduino/hardware/uc3bduino/avr32`.
 `scripts/install.ps1` assembles it into the sketchbook's
 `hardware/uc3bduino/avr32`, preserving the stable FQBN
 **uc3bduino:avr32:uc3b0256**. The installed layout is:
@@ -11,7 +11,9 @@ cores/uc3bduino/          Arduino API + copied HAL/USB/startup
 variants/uc3b0256/        explicit D0/UART selections
 system/at32uc3b0256.ld    shared protected memory layout
 tools/                   PowerShell DFU wrapper (no native binaries)
-libraries/UC3BduinoExamples/examples/   all fourteen canonical sketches
+libraries/UC3BduinoExamples/examples/   canonical Arduino sketches
+libraries/UC3Bduino_ILI9341/            display driver
+libraries/UC3Bduino_SD/                 experimental library and ReadFile
 docs/, LICENSE, CHANGELOG.md, shared-sources.json
 ```
 
@@ -52,8 +54,8 @@ python tests/check_package.py
 .\scripts\package-release.ps1
 ```
 
-Output: `dist/0.8.0-dev/UC3Bduino-0.8.0-dev.zip`, `INSTALL_WINDOWS.md` and
-`SHA256SUMS.txt`. The ZIP contains one `UC3Bduino-0.8.0-dev/` source root, all
+Output: `dist/0.11.0-dev/UC3Bduino-0.11.0-dev.zip`, `INSTALL_WINDOWS.md` and
+`SHA256SUMS.txt`. The ZIP contains one `UC3Bduino-0.11.0-dev/` source root, all
 installation documentation and an internal `SOURCE_SHA256SUMS.txt`. It works
 without Git after extraction. `packaging/source-files.txt` is the reviewed source
 allowlist; update it when adding files. The script reads current listed source
@@ -68,31 +70,29 @@ identity is promised. `-OutputDirectory` selects a new location. Packaging creat
 no Git tag or GitHub release. The development archive is not a directly installable
 Boards Manager platform archive; run `scripts/install.ps1` after extraction.
 
-## Boards Manager and release gate
+## Boards Manager preview
 
-There are no published tags/releases or usable package index at Stage 7's start.
-Private repository source access also does not automatically provide public,
-unauthenticated asset downloads for Boards Manager. No fake URL/index is shipped.
-Before generating an index, prepare an assembled portable platform archive,
-verified downloadable tool archives for each supported host, licenses/notices and
-corresponding source obligations; use the Arduino [package index specification](https://docs.arduino.cc/arduino-cli/package_index_json-specification/).
-Each platform/tool needs real URL, archive name, exact size, SHA-256 and version;
-`toolsDependencies` must match packager/name/version, with correct tool host triples.
-Replace local absolute tool paths with actual installed tool dependency properties.
-Validate the index and a clean Boards Manager install before advertising its URL.
+The public index on the boards-manager branch is a distribution record.
+The development version is independent. A local preview uses a loopback URL
+and a test-only mirror. Run these commands from the repository root with
+Python 3, Arduino CLI on PATH and AVR32_TOOLCHAIN_PATH pointing to a complete
+external compiler. Use fresh output directories for each run.
 
-`VERSION` and [CHANGELOG](../CHANGELOG.md) define Semantic Versioning. `0.8.0-dev`
-continues the prior 0.5.0/0.6.0 platform progression; it is not a published release
-or stable compatibility guarantee. Complete [HARDWARE_TEST](HARDWARE_TEST.md),
-inspect all local regressions and licensing before publishing even the first
-development release; reserve 1.0.0 for stable validated behavior.
+```powershell
+python scripts/build-boards-package.py --preview .scratch/preview
+python scripts/test-boards-package.py .scratch/install --local-assets .scratch/preview
+```
 
-## CI scope
+The test downloads Arduino prerequisites and the pinned upstream DFU tool
+into isolated directories. It checks installation, every packaged Arduino
+example at 12 and 16 MHz, layout, both Wire backends, automatic reset flags
+and the manual upload recipe without sending device commands.
+The preview ZIP is assembled from the allowlist. It differs from the source
+ZIP. No automatic compiler installation or publication takes place.
 
-`.github/workflows/build.yml` checks metadata/PowerShell syntax, assembles the source
-archive and runs native host protocol/timing/UART/Print plus DFU-wrapper and installer
-tests on Windows. Host fixtures never access real USB. The CI job name explicitly
-says **no AVR32 compiler**. No compiler is downloaded, no firmware compile/upload
-or hardware success is claimed; firmware regressions must run on a verified local
-toolchain and be recorded in [TESTING](TESTING.md). No automatic release workflow
-is enabled.
+For a future release, review the [Arduino index specification](https://docs.arduino.cc/arduino-cli/package_index_json-specification/),
+verify the actual artifact URL, byte length, version, SHA-256 and licensing,
+and stage an independent installation before changing a public index.
+Never publish the preview index. The standard RC builder emits a candidate
+GitHub Releases URL. It does not publish an asset or merge version history.
+See the [roadmap](../ROADMAP.md) for the next tool-packaging stage.

@@ -1,6 +1,6 @@
 # Install UC3Bduino on Windows
 
-**0.8.0-dev — Experimental / Development.** Compilation and host tests do not
+**Sketchbook installation from source.** For the published package see [Boards Manager](INSTALL_ARDUINO_WINDOWS.md). Compilation and host tests do not
 verify physical DFU upload, GPIO timing or USB CDC. Follow [HARDWARE_TEST](HARDWARE_TEST.md)
 before relying on a board. FQBN: **`uc3bduino:avr32:uc3b0256`**.
 
@@ -19,13 +19,13 @@ before relying on a board. FQBN: **`uc3bduino:avr32:uc3b0256`**.
   VDDIO/VDDANA/VDDIN/VDDCORE and USB supply wiring against [HARDWARE](HARDWARE.md).
 - Data-capable USB cable, D+/D- and VBUS wired correctly, board-supported reset
   and DFU entry, and a verified 8/12/16 MHz OSC0 crystal for factory DFU.
-- A safe GPIO for D0 (onboard LED is **not** assumed); use a series resistor for
+- Check D1 on PA23 before running Blink. Use a series resistor for
   an external LED. Optional debug UART needs a compatible 3.3 V TTL adapter,
   common ground and the selected TX/RX route, not RS-232 or 5 V signals.
 
 Set board parameters from the schematic, **not from an example's pin numbers**.
-Without a D0 mapping `ArduinoMinimal` compiles; `Blink` intentionally fails with
-a clear message. Native USB also needs authorized VID/PID and configured OSC0.
+Blink uses LED_BUILTIN on PA23. ArduinoMinimal requires no GPIO.
+Native USB also needs authorized VID/PID and configured OSC0.
 No VID/PID allocation is supplied by this project; defaults remain zero/detached.
 
 ## 2. Install the external AVR32 compiler
@@ -78,8 +78,7 @@ Close the IDE. The basic invocation is:
 .\scripts\install.ps1
 ```
 
-This installs a deliberately unconfigured core. For Blink, add `-GpioPort A|B`
-and `-GpioPin` with the safe pad from your schematic. For CDC add `-Osc0Hz`,
+For custom D0 use both `-GpioPort` and `-GpioPin`. For CDC add `-Osc0Hz`,
 `-Osc0Mode Crystal|External`, `-UsbVendorId` and `-UsbProductId`; factory DFU still
 requires its own supported crystal hardware. Optional hardware UART uses
 `-SerialRoute` and `-SerialRxBufferSize`. See [USB setup](USB_CDC.md) and
@@ -132,14 +131,13 @@ If downloaded scripts are blocked, review them, then use a one-process override:
 4. Click normal **Upload** (not Upload Using Programmer / Burn Bootloader).
    No serial COM selection or programmer entry is needed for DFU. The uploader
    preserves the protected 8 KiB factory bootloader; never use a JTAG chip erase.
-5. Expect D0 high/low for nominal 500 ms each. Check the pad with an instrument;
-   LED polarity is board-dependent. Internal RC timing is not crystal-accurate.
+5. Expect active-low D1 on PA23 to toggle every 500 ms.
 6. With OSC0 and authorized USB IDs configured, open **USBSerialBlink**, Verify,
    re-enter factory DFU and Upload. Select the new **application CDC COM port**,
    then open Serial Monitor. Any monitor baud is line-coding metadata, not a
    hardware UART divisor; DTR must be asserted.
 7. Expect repeated `UC3Bduino alive: ... ms`; test `USBSerialEcho` and reconnect.
-   There is no automatic 1200-baud reset back into DFU.
+   The default manual configuration does not enable automatic reset. See [optional auto-upload](AUTO_UPLOAD.md).
 
 The IDE menu sequence is documented but has not been exercised in this environment.
 
@@ -171,5 +169,4 @@ arduino-cli compile --fqbn uc3bduino:avr32:uc3b0256 --build-path build/Blink exa
 arduino-cli upload --fqbn uc3bduino:avr32:uc3b0256 --input-dir build/Blink
 ```
 
-Boards Manager installation is **not available yet**. No package index or future
-release URL is advertised; see [PACKAGING](PACKAGING.md).
+Keep this source installation separate from a Boards Manager copy. See [packaging](PACKAGING.md).

@@ -24,6 +24,8 @@ DOCS = {"INSTALL_ARDUINO_WINDOWS", "THIRD_PARTY_NOTICES", "THIRD_PARTY", "DEVICE
 
 
 def destination(path):
+    if path == "PROJECT_STATUS.md":
+        return path
     if path.startswith(TEMPLATE):
         return path[len(TEMPLATE):]
     if path.startswith(("src/hal/", "src/usb/", "src/startup/")):
@@ -34,7 +36,7 @@ def destination(path):
         return "tools/" + Path(path).name
     if path.startswith("examples/") and (ROOT / Path(path).parent / (Path(path).parent.name + ".ino")).is_file():
         return "libraries/UC3BduinoExamples/" + path
-    if path in {"LICENSE", "VERSION", "PROJECT_STATUS.md"} or (path.startswith("docs/") and Path(path).stem in DOCS):
+    if path in {"LICENSE", "VERSION"} or (path.startswith("docs/") and Path(path).stem in DOCS):
         return path
     return None
 
@@ -73,20 +75,25 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(out):
+def build(out, preview=False):
     version = (ROOT / "VERSION").read_text().strip()
-    if not re.fullmatch(r"0\.\d+\.\d+-rc[1-9]\d*", version):
+    dev = preview and re.fullmatch(r"0\.\d+\.\d+-dev", version)
+    if not dev and not re.fullmatch(r"0\.\d+\.\d+-rc[1-9]\d*", version):
         raise ValueError("Expected a release candidate version")
     out.mkdir(parents=True, exist_ok=True)
     archive = out / f"uc3bduino-avr32-{version}.zip"
-    with ZipFile(archive, "w") as package:
+    if any((out / name).exists() for name in (archive.name, "package_uc3bduino_index.json",
+                                              "INSTALL_ARDUINO_WINDOWS.md", "RELEASE_NOTES.md", "SHA256SUMS.txt")):
+        raise FileExistsError("Use a fresh output directory to preserve previous packages")
+    with ZipFile(archive, "x") as package:
         for dest, data in sorted(assemble(version).items()):
             entry = ZipInfo(f"uc3bduino-avr32-{version}/{dest}", (2000, 1, 1, 0, 0, 0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             package.writestr(entry, data, compress_type=ZIP_STORED)
     platform = {"name": "UC3Bduino", "architecture": "avr32", "version": version,
-                "category": "Contributed", "url": f"{REPO}/releases/download/v{version}/{archive.name}",
+                "category": "Contributed", "url": (f"http://127.0.0.1/{archive.name}" if preview else
+                                                f"{REPO}/releases/download/v{version}/{archive.name}"),
                 "archiveFileName": archive.name, "size": str(archive.stat().st_size),
                 "checksum": "SHA-256:" + digest(archive), "boards": [{"name": "UC3Bduino AT32UC3B0256"}],
                 "toolsDependencies": []}
@@ -107,4 +114,6 @@ def build(out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    build(parser.parse_args().output)
+    parser.add_argument("--preview", action="store_true", help="Local-only index for test-boards-package.py, also accepts dev versions")
+    args = parser.parse_args()
+    build(args.output, args.preview)

@@ -213,7 +213,7 @@ pad selection/release to the extended GPIO HAL; it does not duplicate GPIO MMIO.
 3. Wire **MCU TX → adapter RX**, **MCU RX ← adapter TX**, and **GND ↔ GND**.
    Use the pads selected above; the repo does not know the connector numbers.
 4. Build SerialHello and program/reset using an already verified external
-   method. This package has no automatic uploader. Open the adapter's PC port
+   method. The automatic uploader requires configured native USB CDC. Open the adapter's PC port
    at 115200, 8N1, no hardware flow control. Reset after opening to catch the
    one-time `UC3Bduino` line. `Serial` is not native USB/CDC.
 5. Measure TX idle/high level and bit time with a scope/logic analyzer. For the

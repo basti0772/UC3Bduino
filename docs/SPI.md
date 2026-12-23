@@ -80,7 +80,7 @@ trivial BSS data. The implementation is integrated into the core like Serial;
 no separate library download or installer flag is required. This also avoids
 Arduino CLI's missing-header discovery incompatibility with legacy GCC 4.3.2.
 
-The 0.10.0-dev branch adds optional asynchronous TX PDCA; see [SPI DMA](SPI_DMA.md)
+The core supports optional asynchronous TX PDCA; see [SPI DMA](SPI_DMA.md)
 for the byte-oriented API, ownership and completion contract. Ordinary polling
 SPI remains available. Slave mode, hardware-controlled CS, arbitrary pin
 routes, legacy `setClockDivider/setDataMode/setBitOrder`, interrupt registration

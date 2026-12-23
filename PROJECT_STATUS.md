@@ -1,10 +1,42 @@
-# Hardware TWI development status
+# UC3Bduino project status
 
-Version 0.10.0-rc4 includes hardware TWI. Select the fitted crystal.
-[Wire setup and limitations](docs/WIRE.md) cover the menu, pin conflicts
-and the differences from the old API.
+**Integration 0.11.0-dev · Published 0.10.0-rc4 · Target AT32UC3B0256**
 
-## AT32UC3B0256, 16 MHz, factory DFU 1.0.2
+The integration combines the rc4 core and the existing experimental
+UC3Bduino_SD 0.1.0 library. It does not publish a release or install a compiler.
+The public index still points to rc4. See [the roadmap](ROADMAP.md) and
+[agent handover](AGENTS.md). Use [Wire setup](docs/WIRE.md) for I²C.
+
+## Integration baseline
+
+- `main` (6224fff) contains only the initial README. PRs #1 through #9 target
+  main and form the cumulative bootstrap → clock/GPIO → Arduino → timing →
+  UART → DFU → USB → packaging → ADC sequence. Their heads are ancestors
+  of boards-manager. Do not replay each patch.
+- `boards-manager` (2afcce6) includes the ILI9341 branch, SPI TX PDCA
+  (4c60fb5), both crystal profiles (6731627, PR #11 against SPI DMA), the
+  rc1–rc3 upload work and hardware TWI (40e2806, merged PR #13).
+- The rc3 package (cc15c64 index) uses software Wire. rc4 adds default hardware
+  TWI, selectable GPIO fallback, two diagnostics, bounded recovery and a CDC
+  return check for launch-only DFU disconnects after verified readback.
+- PR #12 (bf3dac9) adds read-only SD on top of #11. Its independent changes
+  are integrated here by ancestry. The only overlap requiring resolution
+  was README.md. Older open PRs remain for the maintainers to reconcile.
+
+## Evidence and limits
+
+Historical board evidence covers 12 MHz Blink, protected DFU, USB CDC,
+SPI loopback and display output. The [SPI DMA report](docs/SPI_DMA.md)
+separates measurements and visual acceptance. [SD](arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_SD/README.md)
+has one 12 MHz shared-SPI JPEG read. Other cards and 16 MHz SD remain experimental.
+External UART, ADC accuracy, alternative routes and unsupported combinations
+need bench verification. Use [the test log](docs/TESTING.md) to distinguish
+integration builds from previous hardware sessions. No board access is needed
+for the consolidation tests.
+
+## Historical hardware TWI results
+
+### AT32UC3B0256, 16 MHz, factory DFU 1.0.2
 
 The board owner confirmed an AT24C16B, 2048 bytes with 16-byte pages.
 The scan alone cannot identify the part. On this single-device bus the
@@ -50,9 +82,9 @@ Each page used bounded ACK polling. The 64-byte pattern matched. After
 restoration the MCU and host compared all 2048 bytes successfully. Neither
 published example programs EEPROM data. No user memory dumps are included.
 
-## Regression scope
+## Historical rc4 regression scope
 
-- Both crystal profiles compiled all 23 sketches in this branch and the
+- Both crystal profiles compiled all 23 rc4 sketches and the
   SD ReadFile example from codex/sd-card (bf3dac9). Both new examples also
   compiled with the software backend on both profiles.
 - Including additional local sketches, 65 of 66 builds passed ELF/HEX/BIN

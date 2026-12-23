@@ -9,7 +9,7 @@ See [WIRE](WIRE.md) for transfer semantics and interrupt latency.
 
 The SPI API is in core `SPI.h/.cpp`, using `src/hal/uc3b_spi.c` and its separate
 register adapter. It is a synchronous foreground master: PBA-derived divider,
-software LSB reversal, bounded polling, no new interrupt vector or DMA. Chip
+software LSB reversal and bounded polling. For optional TX DMA see [SPI DMA](SPI_DMA.md). Chip
 select belongs to the sketch; timing/USB interrupts remain available. The
 installer copies the shared HAL, and native tests replace only its register
 adapter. See [SPI](SPI.md) for the API and reference-board acceptance limits.
@@ -89,7 +89,7 @@ CLI archive/link and artifact checks.
 
 `wiring_digital.cpp` checks the logical index before accessing `uc3b_pin_map`,
 validates the mapped HAL pin, and delegates every GPIO operation to the C HAL.
-The variant retains configurable D0 (initially invalid) and adds eight verified
+The variant retains configurable D0 (PA23 by default) and adds eight verified
 A-pins. ADC metadata derives from the same physical pad mapping, including D0
 aliases. No LED or board connector pinout is invented. Invalid
 pins have no GPIO effect and read LOW; unsupported modes have no effect. INPUT,

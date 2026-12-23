@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current: Stage 10 – Wire / hardware TWI**
+Historical firmware stages through Wire. The [current roadmap](../ROADMAP.md) tracks repository integration and tool packaging.
 
 Each stage should have its own review and validation. A checked build is not a
 claim of working peripherals or Arduino compatibility.

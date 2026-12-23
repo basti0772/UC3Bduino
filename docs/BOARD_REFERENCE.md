@@ -1,5 +1,7 @@
 # UC3Bduino reference board
 
+The table records the 12 MHz reference assembly. A 16 MHz crystal also uses PA18/PA19 with undivided 16 MHz CPU and peripheral clocks. Select the fitted crystal in the board menu.
+
 Stage 8.5 defines the board described by the owner, rather than a generic UC3B
 breakout. Check these wiring assumptions before using this variant on another board.
 

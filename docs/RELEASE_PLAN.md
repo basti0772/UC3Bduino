@@ -1,4 +1,6 @@
-# First public development release plan
+# Historical plan for the first development release
+
+> Superseded. These are historical proposals and gates, not current merge or publication instructions. See the [current roadmap](../ROADMAP.md) and [packaging guide](PACKAGING.md).
 
 Candidate version: **0.9.0-dev**, GitHub **Pre-release**, never Stable 1.0.
 Status: **deferred during automatic-upload infrastructure work**. Minimum

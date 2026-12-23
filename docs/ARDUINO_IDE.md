@@ -8,7 +8,7 @@ MicrosPulse; see [TIMING](TIMING.md). Stage 4 adds HardwareSerial/Print and thre
 Serial sketches; configure their pins and clock as described in [SERIAL](SERIAL.md).
 Stage 5 integrates the factory DFU uploader. Stage 6 adds native SerialUSB;
 configure authorized VID/PID and supported OSC0 as in [USB_CDC](USB_CDC.md).
-Hardware execution remains untested.
+For hardware results by board and clock, see [project status](../PROJECT_STATUS.md).
 See [TESTING](TESTING.md) for the distinction between CLI and GUI results.
 
 For the Stage 7 front-end installer, bundled examples, diagnostics and a complete
@@ -89,20 +89,20 @@ restricted, use the README's one-process PowerShell execution-policy override.
 4. Click **Verify**. Expected artifacts are `<SketchName>.ino.elf`, `.hex`, `.bin`
    and `.map` in Arduino's build directory; enable verbose compilation output to
    locate it. CLI can supply an explicit build path as below.
-5. Open `examples/Blink/Blink.ino` with the explicit D0 mapping installed and Verify.
+5. Open `examples/Blink/Blink.ino` and Verify.
 6. Enter the factory bootloader using the board's reset/ISP wiring described in
    [DFU_UPLOAD](DFU_UPLOAD.md). Connect only one UC3B DFU device.
 7. Click **Upload**. The recipe checks image, identity and protection, erases the
    application, programs and reads it back, then requests reset/start.
-8. Observe D0. Plain Blink does not initialize USB. For a CDC port, use
+8. Observe D1. Automatic upload enables CDC startup. For explicit CDC use
    USBSerialBlink with authorized identity/OSC0 settings, select the newly
    enumerated COM port and open Serial Monitor. See [USB_CDC](USB_CDC.md).
 
 This is the documented IDE workflow, not a claim of a GUI test. The CLI uses
 the same package recipes. The tool discovers the DFU USB address; do not select
 an unrelated COM port. Choose normal Upload, not Upload Using Programmer or
-Burn Bootloader. There is no debugger integration or Boards Manager index.
-IDE 2.x was not installed on the validation host; its GUI checks are NOT AVAILABLE.
+Burn Bootloader. There is no debugger integration. See the [Boards Manager guide](INSTALL_ARDUINO_WINDOWS.md).
+The original CLI validation host did not have IDE 2.x. GUI checks are separate from CLI verification.
 
 ## Arduino CLI
 
@@ -122,7 +122,7 @@ arduino-cli compile --config-file arduino-local.yaml --fqbn uc3bduino:avr32:uc3b
 python tests/verify_firmware.py build/arduino/minimal --basename ArduinoMinimal.ino
 ```
 
-After installing D0 and the DFU tool, compile and upload Blink with the same
+After installing the DFU tool, compile and upload Blink with the same
 configuration (enter DFU before the second command):
 
 ```powershell
@@ -137,12 +137,11 @@ a fresh installation. No AVR8 board platform is required by UC3Bduino.
 
 ## Configure the one logical GPIO test slot
 
-There is intentionally **no `LED_BUILTIN`**. `D0` is logical slot 0 in a
+`LED_BUILTIN` selects active-low D1 on PA23. D0 is logical slot 0 in a
 variant table, not a connector label or a physical package pin number. Stage 8
 also exposes A0–A7 with verified ADC metadata in that same table; see [ADC](ADC.md).
 An ADC-capable D0 aliases the corresponding A-pin rather than adding a new pad.
-The default entry is invalid, so the minimal sketch builds without selecting any
-pad. The DigitalOutput sketch explicitly fails compilation until configured.
+The reference D0 configuration also uses PA23. Check aliases before use.
 
 Choose a free pad from the real board schematic. Install a fresh package with
 both `-GpioPort A|B` and `-GpioPin number`, or edit the installed variant's

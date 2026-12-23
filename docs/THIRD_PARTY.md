@@ -10,9 +10,9 @@ references in [HARDWARE](HARDWARE.md); vendor documents are linked, not bundled.
 
 ## External tools and reviewed headers
 
-Stage 10 Wire is original MIT code based on the MCU GPIO documentation and the
+Wire is original MIT code based on the MCU TWI and GPIO documentation and the
 I2C protocol. Arduino API names were consulted without importing Wire code.
-NXP UM10204 and the UC3B TWI restrictions are linked in [WIRE](WIRE.md#references).
+See [Wire](WIRE.md) for the UC3B TWI references and limitations.
 
 Stage 9 SPI is original MIT code based on datasheet 32059L and the already
 installed `spi_199.h` register definitions. Arduino's SPI header was consulted

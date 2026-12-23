@@ -1,6 +1,18 @@
 # Test record
 
-## Stage 10 — Wire / software I2C master
+## Repository consolidation · 0.11.0-dev
+
+See [project status](../PROJECT_STATUS.md) for the historical physical evidence. The following integration checks use no board. Older stage entries below record conditions at their respective dates.
+
+- In a Windows x64 Native Tools prompt run `tests\run-host-tests.cmd` for the CPU fixtures, including the USB suite.
+- In PowerShell run `./tests/test_dfu_upload.ps1`, `./tests/test_auto_upload.ps1` and `./tests/test_packaging.ps1`. The transport is synthetic.
+- Run `python tests/check_package.py` and the [isolated package matrix](PACKAGING.md#boards-manager-preview). The test invokes the real uploader only with `-CheckOnly`.
+- Local Windows validation used Arduino CLI 1.6.0 and AVR32 GCC 4.3.2. All 24 supplied sketches passed compilation and layout checks on both clock profiles, including ReadFile. Both Wire backends, opt-in and manual USB recipes, empty auto-upload sketches, source diagnostics and smoke tests passed.
+- The external UC3B TFT_eSPI ILI9341_DMA_Benchmark compiled with both clocks. No display, SD card, UART, ADC, EEPROM, USB upload or GUI test was performed during this integration. The minimal, startup-check and gpio-toggle Make builds passed memory verification.
+- The local host run used LLVM/MinGW for 32 configurations, plus 51 DFU and 70 auto-upload checks. See CI for the MSVC run.
+
+
+## Historical Stage 10 — Wire / software I2C master
 
 Executed **2026-10-31** on Windows with AVR32 GCC/G++ 4.3.2, Arduino CLI
 1.5.2-rc.1, MSVC and the AT32UC3B0256 revision I / 12 MHz reference board.

@@ -1,4 +1,6 @@
-# Minimum hardware acceptance — Stage 8.5
+# Historical hardware acceptance — Stage 8.5
+
+See [project status](../PROJECT_STATUS.md) for subsequent results.
 
 **In progress; release gate is not passed.** The later Stage 8.9 automatic upload
 and Stage 9 internal SPI tests passed on 2026-10-30; see [AUTO_UPLOAD](AUTO_UPLOAD.md)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0-dev — repository consolidation (unreleased)
+
+- Integrate the existing experimental UC3Bduino_SD 0.1.0 read-only library and ReadFile example.
+- Add bilingual setup, handover notes, release history checks and a local-only development package preview.
+- Preserve the rc4 core, API, upload safeguards and published index.
+
 ## 0.10.0-rc4 — hardware I²C
 
 - Default Wire to polling TWI on PA09/PA10. Keep GPIO via the board menu.

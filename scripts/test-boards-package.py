@@ -81,8 +81,14 @@ def validate(work, url):
                       "-DfuInstallDirectory", str(tool.parent)], "compiler-setup")
     if "dfu-programmer 1.1.0" not in run([str(tool), "--version"], "dfu-version"):
         raise RuntimeError("Unexpected installed DFU version")
-    for name in ("ArduinoMinimal", "Blink", "USBSerialBlink", "USBSerialEcho", "AnalogRead", "SPILoopback", "ILI9341Test"):
-        sketch = installed / "libraries/UC3BduinoExamples/examples" / name
+    sketches = sorted(p.parent for p in (installed / "libraries").glob("*/examples/*/*.ino")
+                      if p.stem == p.parent.name)
+    required = {p.stem for p in ROOT.glob("examples/*/*.ino") if p.stem == p.parent.name}
+    required.add("ReadFile")
+    if not required.issubset({p.name for p in sketches}):
+        raise RuntimeError("Missing installed examples: " + str(required - {p.name for p in sketches}))
+    for sketch in sketches:
+        name = sketch.name
         for mhz, board in ((12, FQBN), (16, FQBN + ":osc0=16MHz")):
             label = name if mhz == 12 else name + "-16MHz"
             build = work / "build" / label
@@ -149,6 +155,8 @@ if __name__ == "__main__":
     parser.add_argument("work", type=Path, help="New isolated test directory")
     parser.add_argument("--local-assets", type=Path, help="Serve a local preview of the release archive")
     args = parser.parse_args()
+    if VERSION.endswith("-dev") and not args.local_assets:
+        parser.error("Use --local-assets with a development preview")
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
     with index_url(args.local_assets, work) as url:

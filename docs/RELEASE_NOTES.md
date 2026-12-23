@@ -30,7 +30,7 @@ Index URL for Arduino IDE 2.x
 
 `https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json`
 
-Board **UC3Bduino AT32UC3B0256**, FQBN `uc3bduino:avr32:uc3b0256`. Includes GPIO, timing, UART, ADC, native USB CDC, SPI and the existing Wire software master. The red D1 is active-low on PA23. Configure authorized USB application IDs locally to enable CDC. The default upload uses manual factory DFU with image, target, boot-protection and readback checks.
+Board **UC3Bduino AT32UC3B0256**, FQBN `uc3bduino:avr32:uc3b0256`. Includes GPIO, timing, UART, ADC, native USB CDC, SPI and hardware Wire with a GPIO fallback. The red D1 is active-low on PA23. Configure authorized USB application IDs locally to enable CDC. The default upload uses manual factory DFU with image, target, boot-protection and readback checks.
 
 Validation for this change includes 21 real AVR32-GCC 4.3.2 example builds with
 ELF/HEX/BIN and protected memory-layout checks, plus native protocol/regression

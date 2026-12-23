@@ -15,7 +15,7 @@ jobs:
         run: |
           python tests/check_package.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Get-ChildItem scripts,tests -Filter *.ps1 -Recurse | ForEach-Object {
+          Get-ChildItem scripts,tests,tools -Filter *.ps1 -Recurse | ForEach-Object {
             $tokens = $null; $errors = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors)
             if ($errors.Count) { throw ($errors | Out-String) }
@@ -32,6 +32,11 @@ jobs:
       - name: DFU wrapper tests with fake transport (no hardware)
         shell: powershell
         run: ./tests/test_dfu_upload.ps1
+      - name: Automatic upload tests with fake transport
+        shell: powershell
+        run: ./tests/test_auto_upload.ps1
+      - name: Build local Boards Manager preview
+        run: python scripts/build-boards-package.py --preview .scratch/preview-ci
       - name: Installer and archive host tests
         shell: powershell
         run: ./tests/test_packaging.ps1

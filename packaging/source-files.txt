@@ -1,11 +1,14 @@
 .gitattributes
 .github/workflows/build.yml
 .gitignore
+AGENTS.md
 CHANGELOG.md
 LICENSE
 Makefile
 PROJECT_STATUS.md
 README.md
+README_DE.md
+ROADMAP.md
 VERSION
 arduino/README.md
 arduino/hardware/uc3bduino/avr32/boards.txt
@@ -35,6 +38,11 @@ arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_ILI9341/library.properties
 arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_ILI9341/src/UC3Bduino_ILI9341.cpp
 arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_ILI9341/src/UC3Bduino_ILI9341.h
 arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_ILI9341/src/font5x7.h
+arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_SD/README.md
+arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_SD/examples/ReadFile/ReadFile.ino
+arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_SD/library.properties
+arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_SD/src/UC3Bduino_SD.cpp
+arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_SD/src/UC3Bduino_SD.h
 arduino/hardware/uc3bduino/avr32/platform.txt
 arduino/hardware/uc3bduino/avr32/variants/uc3b0256/pins_arduino.h
 arduino/hardware/uc3bduino/avr32/variants/uc3b0256/serial_config.h
