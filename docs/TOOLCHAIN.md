@@ -1,6 +1,6 @@
 # AVR32 toolchain and build contract
 
-## 0.11.0-rc2 assisted setup
+## 0.11.0-rc3 assisted setup
 
 Use [Windows setup](INSTALL_ARDUINO_WINDOWS.md). The public candidate uses the same inputs and file selection below with PowerShell and .NET only. See [distribution review](DISTRIBUTION_LICENSES.md). The private rc1 tool packages remain a developer option.
 

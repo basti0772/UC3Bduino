@@ -25,16 +25,7 @@ bool uc3b_spi_transfer(uint8_t tx, uint8_t *rx)
     if (fail_at && writes == fail_at) { error_code = UC3B_SPI_TIMEOUT; return false; }
     *rx = (uint8_t)(tx ^ 0x12); return true;
 }
-bool uc3b_spi_select_route(uint8_t r) { return !active && r < 3; }
-bool uc3b_spi_exchange(const uint8_t *tx, uint8_t *rx, size_t n, uint8_t dummy)
-{
-    while (n--) {
-        uint8_t v;
-        if (!uc3b_spi_transfer(tx ? *tx++ : dummy, &v)) return false;
-        if (rx) *rx++ = v;
-    }
-    return true;
-}
+#include "spi_mock_exchange.h"
 #include "../arduino/hardware/uc3bduino/avr32/cores/uc3bduino/SPI.cpp"
 int main(void)
 {

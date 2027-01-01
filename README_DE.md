@@ -9,7 +9,7 @@ oder **16 MHz** an OSC0. Andere UC3-Modelle sind nicht freigegeben.
 
 ## Installation über den Boardverwalter
 
-**0.11.0-rc2** enthält das Windows-Setup. Falls der Boardverwalter die Version
+**0.11.0-rc3** enthält das Windows-Setup. Falls der Boardverwalter die Version
 noch nicht anzeigt, den [Installationshinweisen](docs/INSTALL_ARDUINO_WINDOWS.md) folgen.
 [Projektseite](https://basti0772.github.io/UC3Bduino/) · [Downloads](https://github.com/basti0772/UC3Bduino/releases) · [Fehler melden](https://github.com/basti0772/UC3Bduino/issues/new/choose)
 
@@ -28,7 +28,7 @@ https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3
 3. Nach Installation von rc2 die IDE schließen und in PowerShell das Setup ausführen. Es prüft die Originaldownloads und verwendet vorhandene Werkzeuge bei Updates erneut. Kein Python erforderlich.
 
 ```powershell
-$platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc2'
+$platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc3'
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "$platform/tools/Setup-UC3Bduino.ps1"
 ```
 

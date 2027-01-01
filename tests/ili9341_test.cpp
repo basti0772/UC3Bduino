@@ -41,6 +41,7 @@ bool uc3b_spi_transfer(uint8_t tx, uint8_t *rx)
     *rx = 0; /* Force the in-place transfer to destroy its transmit buffer. */
     return true;
 }
+#include "spi_mock_exchange.h"
 #include "../arduino/hardware/uc3bduino/avr32/cores/uc3bduino/SPI.cpp"
 #include "../arduino/hardware/uc3bduino/avr32/libraries/UC3Bduino_ILI9341/src/UC3Bduino_ILI9341.cpp"
 static void checkByte(size_t index, uint8_t dc, uint8_t value)

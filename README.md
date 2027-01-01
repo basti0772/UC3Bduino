@@ -16,7 +16,7 @@ outside the supported target set.
 
 ## Install with Boards Manager
 
-Use **0.11.0-rc2** for assisted Windows setup. Keep **0.10.0-rc4** as a fallback.
+Use **0.11.0-rc3** for assisted Windows setup. Keep **0.10.0-rc4** as a fallback.
 If rc2 is missing, refresh the index or use the [release index](docs/INSTALLATION.md).
 
 ```text
@@ -28,7 +28,7 @@ https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3
 3. After installing rc2 close the IDE and run the following in PowerShell. Setup verifies the original downloads and reuses local tools across upgrades. No Python required.
 
 ```powershell
-$platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc2'
+$platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc3'
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "$platform/tools/Setup-UC3Bduino.ps1"
 ```
 

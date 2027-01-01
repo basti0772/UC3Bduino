@@ -1,6 +1,6 @@
 # UC3Bduino unter Windows 11 x64
 
-## 0.11.0-rc2
+## 0.11.0-rc3
 
 Öffentlicher Index für den Boardverwalter
 
@@ -9,7 +9,7 @@ https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3
 ```
 
 Falls rc2 noch nicht aufgeführt ist, die Datei `package_uc3bduino_index.json`
-und das Core-ZIP aus dem [Release](https://github.com/basti0772/UC3Bduino/releases/tag/v0.11.0-rc2)
+und das Core-ZIP aus dem [Release](https://github.com/basti0772/UC3Bduino/releases/tag/v0.11.0-rc3)
 prüfen. Für einen isolierten Test den Index im Downloadordner per
 `python -m http.server 8765 --bind 127.0.0.1` bereitstellen und ausschließlich
 `http://127.0.0.1:8765/package_uc3bduino_index.json` eintragen.
@@ -17,13 +17,13 @@ Das Setup selbst benötigt kein Python. Für rc4 gilt die ältere Anleitung weit
 
 1. Arduino IDE 2.x installieren. Unter **Datei → Voreinstellungen** die
    zusätzliche Boardverwalter-URL eintragen. Im Boardverwalter UC3Bduino
-   **0.11.0-rc2** installieren. IDE schließen.
+   **0.11.0-rc3** installieren. IDE schließen.
 2. [Herkunft und Bedingungen](DISTRIBUTION_LICENSES.md) prüfen. PowerShell
    als normaler Benutzer öffnen und diese Befehle ausführen. Bei einem
    eigenen Arduino-Datenverzeichnis den ersten Pfad entsprechend anpassen.
 
 ```powershell
-$platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc2'
+$platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc3'
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "$platform/tools/Setup-UC3Bduino.ps1"
 ```
 

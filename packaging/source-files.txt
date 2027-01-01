@@ -202,6 +202,9 @@ tests/run-usb-host-tests.cmd
 tests/serial_print_test.cpp
 tests/serial_uart_test.c
 tests/spi_api_test.cpp
+tests/spi_mock_exchange.h
+examples/SPI_AlternativePins/SPI_AlternativePins.ino
+examples/MLX90393_HardwareSPI/MLX90393_HardwareSPI.ino
 tests/spi_hal_test.c
 tests/spi_variant_test.cpp
 tests/test_auto_upload.ps1
