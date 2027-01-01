@@ -8,8 +8,8 @@
 #ifndef UC3BDUINO_SPI_ROUTE
 #define UC3BDUINO_SPI_ROUTE 0
 #endif
-#if UC3BDUINO_SPI_ROUTE != 0 && UC3BDUINO_SPI_ROUTE != 1
-#error "UC3BDUINO_SPI_ROUTE must be 0 (PA14/25/15 A) or 1 (PA29/28/17 C)"
+#if UC3BDUINO_SPI_ROUTE != 0 && UC3BDUINO_SPI_ROUTE != 1 && UC3BDUINO_SPI_ROUTE != 2
+#error "UC3BDUINO_SPI_ROUTE must be 0 (PA14/25/15 A) or 1 (PA29/28/17 C) or 2 (PA29/28 C, PA15 A)"
 #endif
 #ifdef __cplusplus
 extern "C" {
@@ -22,6 +22,10 @@ enum {
  * Route 0: PA14=MOSI/A, PA25=MISO/A, PA15=SCK/A.
  * Route 1: PA29=MOSI/C, PA28=MISO/C, PA17=SCK/C. Caller owns chip selects.
  */
+bool uc3b_spi_select_route(uint8_t route);
+uint8_t uc3b_spi_route(void);
+uint32_t uc3b_spi_error_count(void);
+bool uc3b_spi_exchange(const uint8_t *tx, uint8_t *rx, size_t n, uint8_t dummy);
 bool uc3b_spi_begin(void);
 void uc3b_spi_end(void);
 bool uc3b_spi_configure(uint32_t hz, bool lsb_first, uint8_t mode);

@@ -62,18 +62,13 @@ static inline void spi_hw_enable(void) { AVR32_SPI.cr = AVR32_SPI_CR_SPIEN_MASK;
 static inline uint32_t spi_hw_status(void) { return AVR32_SPI.sr; }
 static inline void spi_hw_write(uint8_t value) { AVR32_SPI.tdr = value; }
 static inline uint8_t spi_hw_read(void) { return (uint8_t)AVR32_SPI.rdr; }
-static inline void spi_hw_pins(bool enable)
+static inline void spi_hw_pins(bool enable, uint8_t route)
 {
-#if UC3BDUINO_SPI_ROUTE == 0
-    const uint8_t pads[] = { 14, 25, 15 };
-    const uint8_t function = 0;
-#else
-    const uint8_t pads[] = { 29, 28, 17 };
-    const uint8_t function = 2;
-#endif
-    unsigned int i;
-    for (i = 0; i < sizeof(pads); ++i) {
-        Uc3bGpioPin pin = { 0, pads[i] };
+    static const uint8_t pads[3][3] = {{14,25,15}, {29,28,17}, {29,28,15}};
+    unsigned i;
+    for (i=0; i<3; ++i) {
+        Uc3bGpioPin pin = {0, pads[route][i]};
+        uint8_t function = (route == 0 || (route == 2 && i == 2)) ? 0 : 2;
         if (enable) { (void)uc3b_gpio_select_peripheral(pin, function); }
         else { (void)uc3b_gpio_config_input(pin); }
     }

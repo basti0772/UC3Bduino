@@ -6,7 +6,8 @@
 
 #define SPI_POLL_LIMIT 100000UL
 static bool started, configured, lsb;
-static uint8_t error_code;
+static uint8_t error_code, route = UC3BDUINO_SPI_ROUTE;
+static uint32_t errors;
 static uint32_t actual_hz, timeout_cycles;
 static bool dma_owned, dma_running;
 static bool dma_queued;
@@ -29,7 +30,7 @@ static bool spi_dma_stop(void)
 
 static bool spi_fail(uint8_t error)
 {
-    if (error_code == UC3B_SPI_OK) { error_code = error; }
+    if (error_code == UC3B_SPI_OK) { error_code = error; ++errors; }
     return false;
 }
 static bool spi_wait(uint32_t mask)
@@ -49,7 +50,7 @@ static void spi_abort(void)
 {
     bool stopped = spi_dma_stop();
     spi_hw_reset();
-    spi_hw_pins(false);
+    spi_hw_pins(false, route);
     started = configured = false;
     actual_hz = 0;
     if (stopped && dma_owned) { spi_dma_hw_unreserve(); dma_owned = false; }
@@ -59,6 +60,16 @@ static uint8_t spi_reverse(uint8_t b)
     b = (uint8_t)(((b & 0x55U) << 1) | ((b >> 1) & 0x55U));
     b = (uint8_t)(((b & 0x33U) << 2) | ((b >> 2) & 0x33U));
     return (uint8_t)((b << 4) | (b >> 4));
+}
+uint32_t uc3b_spi_error_count(void) { return errors; }
+uint8_t uc3b_spi_route(void) { return route; }
+bool uc3b_spi_select_route(uint8_t next)
+{
+    if (!spi_hw_foreground()) { return spi_fail(UC3B_SPI_CONTEXT); }
+    if (started || dma_owned) { return spi_fail(UC3B_SPI_BUSY); }
+    if (next > 2) { return spi_fail(UC3B_SPI_ARGUMENT); }
+    route = next;
+    return true;
 }
 bool uc3b_spi_begin(void)
 {
@@ -81,7 +92,7 @@ bool uc3b_spi_begin(void)
     /* Configure a valid divider BEFORE enabling/connecting the controller. */
     started = true;
     if (!uc3b_spi_configure(4000000UL, false, 0)) { spi_abort(); return false; }
-    spi_hw_pins(true);
+    spi_hw_pins(true, route);
     spi_hw_enable();
     if (!spi_wait(SPI_HW_EMPTY)) { spi_abort(); return false; }
     return true;
@@ -128,6 +139,27 @@ bool uc3b_spi_transfer(uint8_t tx, uint8_t *rx)
     value = spi_hw_read();
     if (!spi_wait(SPI_HW_EMPTY)) { spi_abort(); return false; }
     *rx = lsb ? spi_reverse(value) : value;
+    return true;
+}
+/* One outstanding byte. RDRF gates every subsequent write, so even a
+ * long USB interrupt cannot overrun the holding register. */
+bool uc3b_spi_exchange(const uint8_t *tx, uint8_t *rx, size_t n, uint8_t dummy)
+{
+    if (!spi_hw_foreground()) { return spi_fail(UC3B_SPI_CONTEXT); }
+    if (dma_running) { return spi_fail(UC3B_SPI_BUSY); }
+    if (!started || !configured) { return spi_fail(UC3B_SPI_NOT_STARTED); }
+    if (error_code || !n) { return !error_code; }
+    if (!tx && !rx) { return spi_fail(UC3B_SPI_ARGUMENT); }
+    if (!spi_wait(SPI_HW_TDRE | SPI_HW_EMPTY)) { spi_abort(); return false; }
+    (void)spi_hw_read();
+    while (n--) {
+        uint8_t value = tx ? *tx++ : dummy;
+        spi_hw_write(lsb ? spi_reverse(value) : value);
+        if (!spi_wait(SPI_HW_RDRF | SPI_HW_TDRE)) { spi_abort(); return false; }
+        value = spi_hw_read();
+        if (rx) { *rx++ = lsb ? spi_reverse(value) : value; }
+    }
+    if (!spi_wait(SPI_HW_EMPTY)) { spi_abort(); return false; }
     return true;
 }
 bool uc3b_spi_loopback(bool enabled)

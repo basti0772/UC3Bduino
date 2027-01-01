@@ -19,7 +19,7 @@ const Uc3bPinDescription uc3b_pin_map[NUM_DIGITAL_PINS] = {
 #if UC3BDUINO_SPI_ROUTE == 0
     PIN(0, 14), PIN(0, 25), PIN(0, 15),
 #else
-    PIN(0, 29), PIN(0, 28), PIN(0, 17),
+    PIN(0, 29), PIN(0, 28), PIN(0, UC3BDUINO_SPI_ROUTE == 1 ? 17 : 15),
 #endif
     PIN(0, 16), /* Software SS remains PA16 on both routes. */
     PIN(0, 10), PIN(0, 9) /* SDA, SCL: hardware TWI, function A. */

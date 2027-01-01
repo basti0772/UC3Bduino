@@ -48,7 +48,7 @@ cl /nologo /W4 /WX /EHsc /I src /I arduino\hardware\uc3bduino\avr32\cores\uc3bdu
 if errorlevel 1 exit /b 1
 .scratch\host-tests\wire_api.exe
 if errorlevel 1 exit /b 1
-for %%R in (0 1) do (
+for %%R in (0 1 2) do (
   cl /nologo /W4 /WX /EHsc /DUC3BDUINO_SPI_ROUTE=%%R /I src /I arduino\hardware\uc3bduino\avr32\cores\uc3bduino /I arduino\hardware\uc3bduino\avr32\variants\uc3b0256 tests\spi_variant_test.cpp /Fo.scratch\host-tests\variant%%R.obj /Fe.scratch\host-tests\variant%%R.exe
   if errorlevel 1 exit /b 1
   .scratch\host-tests\variant%%R.exe

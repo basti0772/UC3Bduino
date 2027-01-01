@@ -62,7 +62,7 @@ static void spi_hw_write(uint8_t value)
         | (no_empty ? 0 : SPI_HW_EMPTY) | (fault ? SPI_HW_ERRORS : 0);
 }
 static uint8_t spi_hw_read(void) { mock_status &= ~SPI_HW_RDRF; return raw_rx; }
-static void spi_hw_pins(bool enable) { if (enable) { ++pins_on; } else { ++pins_off; } }
+static void spi_hw_pins(bool enable, uint8_t r) { assert(r<3); if (enable) { ++pins_on; } else { ++pins_off; } }
 #include "../src/hal/uc3b_spi.c"
 
 static uint8_t reversed(uint8_t value)
@@ -80,8 +80,16 @@ int main(void)
     assert(!uc3b_spi_begin() && clock_calls == 0);
     foreground = true; clock_ready = false;
     assert(!uc3b_spi_begin() && resets == 0 && pins_on == 0);
+    assert(!uc3b_spi_select_route(3));
+    assert(uc3b_spi_select_route(2) && uc3b_spi_route()==2);
     clock_ready = true;
     assert(uc3b_spi_begin() && mock_csr == 0x302 && pins_on == 1);
+    assert(!uc3b_spi_select_route(0) && uc3b_spi_error()==UC3B_SPI_BUSY);
+    uc3b_spi_clear_error();
+    assert(uc3b_spi_exchange(NULL,&rx,1,0x55) && rx==0x47);
+    assert(uc3b_spi_exchange(&rx,NULL,1,0) && raw_tx==0x47);
+    assert(uc3b_spi_exchange(&rx,&rx,1,0) && rx==0x55);
+    rx=0x33;
     before = resets;
     assert(uc3b_spi_begin() && resets == before);
     for (m = 0; m < 4; ++m) {

@@ -12,6 +12,9 @@
 #define SPI_MODE1 0x04
 #define SPI_MODE2 0x08
 #define SPI_MODE3 0x0c
+#define SPI_ROUTE_0 0
+#define SPI_ROUTE_1 1
+#define SPI_ROUTE_2 2
 #define SPI_HAS_DMA_RELOAD 1
 
 /* Settings are usable as local or global objects. */
@@ -32,6 +35,11 @@ private:
  */
 class SPIClass {
 public:
+    bool setRoute(uint8_t route);
+    uint8_t getRoute() const { return uc3b_spi_route(); }
+    uint32_t getClockFrequency() const { return clockHz(); }
+    uint32_t getErrorCount() const { return api_errors_ + uc3b_spi_error_count(); }
+    bool transfer(const void *tx, void *rx, size_t count, uint8_t dummy = 0xff);
     void begin();
     void end();
     void beginTransaction(SPISettings settings);
@@ -59,6 +67,8 @@ public:
 private:
     bool transaction_, lsb_, settings_valid_;
     uint8_t api_error_;
+    uint32_t api_errors_;
+    void fail(uint8_t error) { api_error_ = error; ++api_errors_; }
 };
 extern SPIClass SPI;
 #endif
