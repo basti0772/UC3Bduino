@@ -1,5 +1,10 @@
 # UC3Bduino
 
+**Hardware-SPI in rc3** unterstützt Route 2 über PA29, PA28 und PA15.
+Der direkt angeschlossene MLX90393 bestand zwei Serien mit je 100.000
+Registerzugriffen bei berechneten 8 MHz. [Beispiel](docs/MLX90393.md)
+und [Messprotokoll](docs/SPI_HARDWARE_VALIDATION.md).
+
 [English](README.md) · [Pinbelegung](docs/BOARD_REFERENCE.md) · [Teststand](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md)
 
 Mit UC3Bduino entwickelst du Arduino-Sketches für den **AT32UC3B0256** und

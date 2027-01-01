@@ -1,3 +1,12 @@
+## 0.11.0-rc3 · Hardware SPI
+
+Route 2 combines PA29/PA28 with PA15. The [direct MLX90393 example](MLX90393.md)
+passed two 100,000-read runs at a calculated 8 MHz on the 16 MHz board.
+[Benchmarks and limits](SPI_HARDWARE_VALIDATION.md) cover block transfers,
+TX DMA and a one-second 500 Hz capture. Windows may require manual DFU recovery.
+
+Windows x64 assisted setup is unchanged. The package now includes 26 examples.
+
 # UC3Bduino 0.11.0-rc2 · release candidate
 
 Windows x64, Arduino IDE 2.x and AT32UC3B0256 with 12 or 16 MHz OSC0.

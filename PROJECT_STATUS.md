@@ -1,5 +1,12 @@
 # UC3Bduino project status
 
+## 0.11.0-rc3 · Hardware SPI
+
+Route 2 combines PA29/PA28 with PA15. The [direct MLX90393 example](docs/MLX90393.md)
+passed two 100,000-read runs at a calculated 8 MHz on the 16 MHz board.
+[Benchmarks and limits](docs/SPI_HARDWARE_VALIDATION.md) cover block transfers,
+TX DMA and a one-second 500 Hz capture. Windows may require manual DFU recovery.
+
 ## 0.11.0-rc2 · Windows x64
 
 PRs #14, #15 and #16 form one cumulative history. Use the source-only

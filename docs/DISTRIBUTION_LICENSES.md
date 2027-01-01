@@ -1,4 +1,4 @@
-# Distribution review for 0.11.0-rc2
+# Distribution review for 0.11.0-rc3
 
 ## Release boundary
 

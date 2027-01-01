@@ -2,9 +2,28 @@
 
 Experimental, single-bus SPI master for the AT32UC3B0256. The reference board has
 a 12 MHz crystal and revision I silicon. Internal hardware loopback passed;
-external bus wiring, signal timing and slave-device operation remain untested.
+see [16 MHz external sensor results](SPI_HARDWARE_VALIDATION.md) for route 2.
 
 ## API and pins
+
+Use SPI.setRoute(SPI_ROUTE_2) before SPI.begin() for PA29/C MOSI,
+PA28/C MISO and PA15/A SCK. SPI_ROUTE_0 and SPI_ROUTE_1 select the
+original groups. A build default of UC3BDUINO_SPI_ROUTE=2 is also supported.
+Runtime selection persists across end/begin. It leaves the variant's GPIO
+aliases at their build-time positions. Query SPI.getRoute() for the selection.
+Release CS, complete DMA, end the transaction and call SPI.end() before switching.
+Invalid routes or a live bus return false and latch an argument or busy error.
+
+SPI.transfer(tx, rx, count, dummy) returns success. Use distinct non-overlapping
+buffers or the same buffer for in-place exchange. A null TX sends dummy (default
+0xff), a null RX discards each received byte. Supply at least one buffer for a
+nonzero count. SPI.getErrorCount() accumulates API rejections and newly latched
+HAL errors since startup. SPI.getClockFrequency() aliases clockHz().
+With 16 MHz PBA the integer request range starts at 62,746 Hz and the output
+tops out at 8 MHz. The standalone clock detector does not change board profiles.
+Modes 0 and 1 idle low, modes 2 and 3 idle high. Even modes sample the leading
+edge, odd modes the trailing edge. For repeatable tests use SPIMaster,
+SPILoopback, SPI_AlternativePins and [MLX90393_HardwareSPI](MLX90393.md).
 
 Include `<SPI.h>` and use the provided `SPI` object:
 
@@ -40,7 +59,7 @@ The default route is `UC3BDUINO_SPI_ROUTE=0`. An explicit build setting
 Set it consistently for the entire core and variant using
 `compiler.c.extra_flags`, `compiler.cpp.extra_flags` and `compiler.S.extra_flags`
 in the development installation's platform.local.txt. The logical indices stay
-10/11/12 and software SS stays PA16. Both routes are compile-checked against
+10/11/12 and software SS stays PA16. All three routes are compile-checked against
 the official device header. The PA18/PA19 alternate data route conflicts with
 OSC0 and is excluded. On route 1 check PA28/29/17 against other GPIO and UART
 wiring before use. Pin ownership remains the caller's responsibility.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0-rc3
+
+- Add SPI route 2, idle route selection, clock and error queries and full-duplex buffers.
+- Add SPI_AlternativePins and MLX90393_HardwareSPI with measurement and timing commands.
+- Preserve the rc2 distribution entry and previous upload checks.
+
 ## Standalone diagnostics and documentation (0.11.0-rc2)
 
 Added a runtime device and crystal probe, RTC handoff fix, dual-clock bench record, project site and installation guides. Arduino APIs and fixed profiles are unchanged.

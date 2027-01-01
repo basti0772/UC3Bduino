@@ -81,6 +81,8 @@ docs/RELEASE_PLAN.md
 docs/ROADMAP.md
 docs/SERIAL.md
 docs/SPI.md
+docs/MLX90393.md
+docs/SPI_HARDWARE_VALIDATION.md
 docs/SPI_DMA.md
 docs/TESTING.md
 docs/THIRD_PARTY.md

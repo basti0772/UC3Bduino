@@ -14,6 +14,13 @@ The core targets Arduino IDE 2.x and Arduino CLI on Windows x64. It supports
 **12 MHz** (default) and **16 MHz** crystals on OSC0. Other UC3 devices are
 outside the supported target set.
 
+## 0.11.0-rc3 · Hardware SPI
+
+Route 2 combines PA29/PA28 with PA15. The [direct MLX90393 example](docs/MLX90393.md)
+passed two 100,000-read runs at a calculated 8 MHz on the 16 MHz board.
+[Benchmarks and limits](docs/SPI_HARDWARE_VALIDATION.md) cover block transfers,
+TX DMA and a one-second 500 Hz capture. Windows may require manual DFU recovery.
+
 ## Install with Boards Manager
 
 Use **0.11.0-rc3** for assisted Windows setup. Keep **0.10.0-rc4** as a fallback.

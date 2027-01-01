@@ -1,5 +1,11 @@
 # TFT_eSPI and SPI PDCA development
 
+[16 MHz validation](SPI_HARDWARE_VALIDATION.md) found TX-only DMA faster
+than the new polling buffer at 8 bytes and above among tested sizes at 4 MHz.
+Channel 0, SPI TX PID 12, reload ownership and TXEMPTY completion remain unchanged.
+TX-only DMA tolerates discarded RX overruns and drains pending data at completion.
+There is no RX channel or paired DMA. Use polling for sensor replies.
+
 This work is split into three committed checkpoints on `codex/spi-dma-tftespi`
 and the matching `codex/uc3b-support` branch of basti0772/TFT_eSPI. The starting
 core is the tested SPI/ILI9341 development state at 4cd6f54. The TFT fork starts
