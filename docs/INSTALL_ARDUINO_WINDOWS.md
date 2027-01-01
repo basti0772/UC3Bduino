@@ -8,7 +8,7 @@
 https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json
 ```
 
-Falls rc2 noch nicht aufgeführt ist, die Datei `package_uc3bduino_index.json`
+Falls rc3 noch nicht aufgeführt ist, die Datei `package_uc3bduino_index.json`
 und das Core-ZIP aus dem [Release](https://github.com/basti0772/UC3Bduino/releases/tag/v0.11.0-rc3)
 prüfen. Für einen isolierten Test den Index im Downloadordner per
 `python -m http.server 8765 --bind 127.0.0.1` bereitstellen und ausschließlich
@@ -73,7 +73,7 @@ Datei. Eigene Konfigurationen vor einem Wechsel prüfen.
 1. VM mit Snapshot, normalem Benutzer, Leerzeichen im Profilpfad und
    USB-Durchreichung vorbereiten. Keine AVR32-Tools, keine lokalen
    Hardwareordner, kein alter Arduino15-Cache. IDE-Version protokollieren.
-2. Separaten Testindex laden, zuerst rc4 installieren, dann auf rc2
+2. Separaten Testindex laden, zuerst rc4 installieren, dann auf rc3
    aktualisieren. Setup ausführen und die IDE neu starten.
 3. Beide Quarze im Menü prüfen. Unter **Datei → Beispiele** die Core-
    Bibliothek, ILI9341 und das experimentelle SD-Lesebeispiel kontrollieren.

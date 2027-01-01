@@ -30,7 +30,7 @@ https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3
 
 1. [Arduino IDE 2.x](https://www.arduino.cc/en/software/) installieren. Unter **Datei → Voreinstellungen** die URL als zusätzliche Boardverwalter-URL eintragen.
 2. **UC3Bduino** im Boardverwalter installieren. Für rc4 die [Anleitung mit externem AVR32-Compiler](docs/INSTALL_ARDUINO_WINDOWS.md) befolgen.
-3. Nach Installation von rc2 die IDE schließen und in PowerShell das Setup ausführen. Es prüft die Originaldownloads und verwendet vorhandene Werkzeuge bei Updates erneut. Kein Python erforderlich.
+3. Nach Installation von rc3 die IDE schließen und in PowerShell das Setup ausführen. Es prüft die Originaldownloads und verwendet vorhandene Werkzeuge bei Updates erneut. Kein Python erforderlich.
 
 ```powershell
 $platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc3'

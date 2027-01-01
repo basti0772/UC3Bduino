@@ -24,7 +24,7 @@ TX DMA and a one-second 500 Hz capture. Windows may require manual DFU recovery.
 ## Install with Boards Manager
 
 Use **0.11.0-rc3** for assisted Windows setup. Keep **0.10.0-rc4** as a fallback.
-If rc2 is missing, refresh the index or use the [release index](docs/INSTALLATION.md).
+If rc3 is missing, refresh the index or use the [release index](docs/INSTALLATION.md).
 
 ```text
 https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3bduino_index.json
@@ -32,7 +32,7 @@ https://raw.githubusercontent.com/basti0772/UC3Bduino/boards-manager/package_uc3
 
 1. Install [Arduino IDE 2.x](https://www.arduino.cc/en/software/). In **File → Preferences**, add the URL above to Additional Boards Manager URLs.
 2. Install **UC3Bduino** in Boards Manager. For rc4 follow the [external AVR32 setup](docs/INSTALL_ARDUINO_WINDOWS.md).
-3. After installing rc2 close the IDE and run the following in PowerShell. Setup verifies the original downloads and reuses local tools across upgrades. No Python required.
+3. After installing rc3 close the IDE and run the following in PowerShell. Setup verifies the original downloads and reuses local tools across upgrades. No Python required.
 
 ```powershell
 $platform = Join-Path $env:LOCALAPPDATA 'Arduino15/packages/uc3bduino/hardware/avr32/0.11.0-rc3'
